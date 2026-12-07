@@ -128,6 +128,10 @@ h1{margin:0;font-weight:900;font-size:clamp(30px,5vw,50px);line-height:1.05;colo
 .savebar button{border-color:var(--line)}
 .savebtn{background:var(--gold)!important;color:#7a0010;border-color:var(--gold)!important;font-size:18px;padding:0 26px}
 .smsg{font-size:15px;color:var(--mute);font-weight:700}
+.xfer{display:flex;gap:8px;margin-inline-start:auto}
+.xbox{margin:-8px 0 18px;padding:14px;border-radius:14px;background:#2a0207;border:2px solid var(--gold)}
+.xbox p{margin:0 0 8px;font-weight:700}
+.xbox textarea{min-height:120px;font-size:13px}
 .setbar{margin:0 0 20px}.stage2{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--gold);color:#7a0010;font-weight:900;text-decoration:none}.setbar button{border-color:var(--line)}
 .set .board{max-width:640px;margin-bottom:26px}
 /* iPad 直放：上下空間多，拉霸格子和字都拉高 */
@@ -173,6 +177,13 @@ h1{margin:0;font-weight:900;font-size:clamp(30px,5vw,50px);line-height:1.05;colo
 .set .hint{margin:0 0 18px;color:var(--mute);max-width:70ch}
 .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;max-width:1240px}
 .cols h3{margin:0 0 8px;font-size:18px}
+.plist{display:grid;gap:6px;max-height:460px;overflow:auto;padding-right:4px}
+.prow1{display:grid;grid-template-columns:2em minmax(0,1.2fr) minmax(0,1fr) 44px;gap:6px;align-items:center}
+.prow1 .no{color:var(--gold);font-weight:900;text-align:center;font-size:14px}
+.prow1 input{min-height:44px;border-radius:10px;border:2px solid var(--line);background:#2a0207;padding:0 10px;font-size:16px;width:100%}
+.prow1 button{padding:0;border-color:var(--line)}
+.addperson{margin-top:10px;width:100%;border-color:var(--gold)!important;color:var(--gold)}
+.bulk{margin-top:14px}.bulk summary{cursor:pointer;color:var(--mute);font-weight:700;padding:6px 0}
 textarea{width:100%;min-height:340px;resize:vertical;border-radius:14px;border:2px solid var(--line);background:#2a0207;padding:12px 14px;font-size:16px;line-height:1.6}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:14px}
 .stats span{padding:4px 10px;border-radius:999px;background:rgba(255,201,60,.14)}
@@ -202,6 +213,12 @@ select{min-height:44px;border-radius:10px;border:2px solid var(--line);backgroun
     <button id="bSave" class="savebtn">儲存</button>
     <button id="bLoad">從雲端載入</button>
     <span class="smsg" id="smsg"></span>
+    <span class="xfer"><button id="bExport">複製全部資料</button><button id="bImportAll">貼上資料</button></span>
+  </div>
+  <div class="xbox" id="xbox" hidden>
+    <p id="xtip"></p>
+    <textarea id="xtext" spellcheck="false"></textarea>
+    <div class="row2"><button id="xGo" class="savebtn">匯入</button><button id="xClose">關閉</button></div>
   </div>
   <div class="row2 setbar"><button id="snd" aria-pressed="true">音效 爆炸</button><button id="fs">全螢幕</button><button id="toTop">回到抽獎畫面 ↑</button><a class="stage2" href="/stage2.html">第二階段：手機搶答 →</a></div>
   <aside class="board" id="winners">
@@ -216,9 +233,13 @@ select{min-height:44px;border-radius:10px;border:2px solid var(--line);backgroun
 
   <div class="cols">
     <div>
-      <h3>參加者電話</h3>
+      <h3>參加者（<span id="pcount">0</span> 人）</h3>
+      <div class="plist" id="plist"></div>
+      <button id="bAddPerson" class="addperson">＋ 加一個人</button>
+      <details class="bulk"><summary>整批貼上（從 Excel 或備忘錄複製）</summary>
       <textarea id="phones" spellcheck="false" placeholder="一行一個人，電話後面可以空一格加名字：&#10;0912-345-678 王小明&#10;0921556302 林雅婷"></textarea>
-      <p class="sample" id="sampleNote">預先放的是範例名單，請直接貼上你們的。電話後面可以加名字：第一階段抽獎不會顯示名字，只有第二階段搶答頒獎時才會出現。可從 Excel 複製「電話、名字」兩欄貼上。</p>
+      </details>
+      <p class="sample" id="sampleNote">預先放的是範例名單，請改成你們的。名字只會在第二階段頒獎時出現，第一階段不顯示。第一階段沒抽中的人，會自動進第二階段。</p>
       <div class="stats" id="stats"></div>
       <p class="warn" id="warn"></p>
     </div>
@@ -376,7 +397,7 @@ async function cloudLoad(force){
     if(!force&&(S.editedAt||0)>=c.savedAt){if(!cloudT)smsg(`✓ 已儲存 ${hhmm(S.editedAt)}`);return}
     Object.assign(S,c.data);S.editedAt=c.savedAt;S.cloudAt=c.savedAt;lastKey=JSON.stringify(cloudData());try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     document.getElementById('title').textContent=S.title;document.getElementById('phones').value=S.phones;document.getElementById('mask').value=S.mask;if(document.getElementById('spinS'))document.getElementById('spinS').value=S.spin;
-    renderPrizes();render();idle();smsg(`✓ 已從雲端載入 ${hhmm(c.savedAt)} 的資料`)}
+    renderPrizes();render();idle();drawPeople();smsg(`✓ 已從雲端載入 ${hhmm(c.savedAt)} 的資料`)}
   catch(e){if(force)smsg('載入失敗：'+e.message)}}
 
 /* ---------- 名單解析 ---------- */
@@ -600,7 +621,19 @@ $('title').textContent=S.title;$('spinS').value=S.spin;
 $('spinS').addEventListener('input',()=>{const v=parseInt($('spinS').value);if(v>=3&&v<=90){S.spin=v;save()}});$('phones').value=S.phones;$('mask').value=S.mask;
 $('title').addEventListener('input',()=>{S.title=$('title').textContent.trim();save()});
 $('title').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
-$('phones').addEventListener('input',()=>{S.phones=$('phones').value;save();render()});
+$('phones').addEventListener('input',()=>{S.phones=$('phones').value;save();render();drawPeople()});
+/* 一列一個人：電話＋名字，可加可刪；和「整批貼上」的文字互相同步 */
+function rowsFromText(t){return String(t||'').split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/\+?[\d][\d\s\-().]{6,}\d/);return m?{p:m[0].trim(),n:l.replace(m[0],'').trim()}:{p:l,n:''}})}
+let ROWS=rowsFromText(S.phones);
+function syncText(){S.phones=ROWS.map(r=>(r.p.trim()+' '+r.n.trim()).trim()).filter(Boolean).join('\n');$('phones').value=S.phones;save();render();$('pcount').textContent=people.length}
+function drawPeople(){ROWS=rowsFromText(S.phones);
+  $('plist').innerHTML=ROWS.map((r,i)=>`<div class="prow1" data-i="${i}"><span class="no">${i+1}</span><input data-k="p" type="tel" inputmode="tel" value="${esc(r.p)}" placeholder="電話" aria-label="第 ${i+1} 人電話"><input data-k="n" value="${esc(r.n)}" placeholder="名字" aria-label="第 ${i+1} 人名字"><button data-del aria-label="刪除這個人">✕</button></div>`).join('');
+  $('pcount').textContent=people.length}
+$('plist').addEventListener('input',e=>{const r=e.target.closest('.prow1');if(!r)return;ROWS[+r.dataset.i][e.target.dataset.k]=e.target.value;syncText()});
+$('plist').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;ROWS.splice(+e.target.closest('.prow1').dataset.i,1);syncText();drawPeople()});
+$('bAddPerson').addEventListener('click',()=>{ROWS.push({p:'',n:''});S.phones=ROWS.map(r=>(r.p+' '+r.n).trim()).join('\n');
+  $('plist').insertAdjacentHTML('beforeend',`<div class="prow1" data-i="${ROWS.length-1}"><span class="no">${ROWS.length}</span><input data-k="p" type="tel" inputmode="tel" placeholder="電話" aria-label="新的電話"><input data-k="n" placeholder="名字" aria-label="新的名字"><button data-del aria-label="刪除這個人">✕</button></div>`);
+  const ins=$('plist').querySelectorAll('input[data-k=p]');ins[ins.length-1].focus();$('plist').scrollTop=$('plist').scrollHeight});
 $('mask').addEventListener('change',()=>{S.mask=$('mask').value;save();render();idle()});
 $('prz').addEventListener('input',e=>{const row=e.target.closest('.prow');if(!row)return;const p=S.prizes[+row.dataset.i],k=e.target.dataset.k;p[k]=k==='n'?Math.max(1,Math.min(99,parseInt(e.target.value)||1)):e.target.value;save();render()});
 $('prz').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;const i=+e.target.closest('.prow').dataset.i;
@@ -644,7 +677,28 @@ let armL=false;document.getElementById('bLoad').addEventListener('click',()=>{co
   if(!armL){armL=true;b.textContent='會蓋掉這台裝置的資料，再按一次';setTimeout(()=>{armL=false;b.textContent='從雲端載入'},3500);return}
   armL=false;b.textContent='從雲端載入';cloudLoad(true)});
 smsg(S.editedAt?`✓ 已存在這台裝置 ${hhmm(S.editedAt)}`:'修改會自動儲存在這台裝置');
-renderPrizes();render();idle();
+/* ---------- 搬家：把名單、獎項、題目整包複製，貼到另一個網址（例如從測試版到正式版） ---------- */
+const QK='weiya-quiz-host';
+function packAll(){let q={};try{q=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}
+  return 'WEIYA1:'+btoa(unescape(encodeURIComponent(JSON.stringify({lottery:cloudData(),quiz:{bank:q.bank,limit:q.limit}}))))}
+document.getElementById('bExport').addEventListener('click',async()=>{
+  const code=packAll(),box=document.getElementById('xbox');
+  try{await navigator.clipboard.writeText(code);smsg('✓ 已複製全部資料，到另一個網址按「貼上資料」');box.hidden=true}
+  catch(e){box.hidden=false;document.getElementById('xtip').textContent='自動複製被擋住了，請全選下面的文字，手動複製：';const t=document.getElementById('xtext');t.value=code;document.getElementById('xGo').hidden=true;t.focus();t.select()}});
+document.getElementById('bImportAll').addEventListener('click',()=>{const box=document.getElementById('xbox');box.hidden=false;document.getElementById('xGo').hidden=false;
+  document.getElementById('xtip').textContent='把「複製全部資料」得到的文字貼在下面，按匯入（會取代這裡現在的名單、獎項和題目）：';const t=document.getElementById('xtext');t.value='';t.focus()});
+document.getElementById('xClose').addEventListener('click',()=>{document.getElementById('xbox').hidden=true});
+document.getElementById('xGo').addEventListener('click',async()=>{
+  const raw=document.getElementById('xtext').value.trim();
+  try{if(!raw.startsWith('WEIYA1:'))throw 0;const d=JSON.parse(decodeURIComponent(escape(atob(raw.slice(7)))));
+    if(d.lottery){Object.assign(S,d.lottery);S.editedAt=Date.now();lastKey='';}
+    if(d.quiz&&d.quiz.bank){let q={};try{q=JSON.parse(localStorage.getItem(QK)||'{}')}catch(e){}q.bank=d.quiz.bank;if(d.quiz.limit)q.limit=d.quiz.limit;q.editedAt=Date.now();try{localStorage.setItem(QK,JSON.stringify(q))}catch(e){}
+      if(getPin())cloudReq({section:'quiz',data:{bank:q.bank,limit:q.limit,eligible:q.eligible||''}}).catch(()=>{})}
+    document.getElementById('title').textContent=S.title;document.getElementById('phones').value=S.phones;document.getElementById('mask').value=S.mask;if(document.getElementById('spinS'))document.getElementById('spinS').value=S.spin;
+    save();renderPrizes();render();idle();drawPeople();document.getElementById('xbox').hidden=true;
+    smsg(`✓ 已匯入：${people.length} 人、${S.prizes.length} 個獎`+(d.quiz&&d.quiz.bank?`、${d.quiz.bank.length} 題`:'')+(getPin()?'':'（輸入 PIN 才會存到雲端）'));if(getPin())cloudSave(true)}
+  catch(e){smsg('看不懂這段文字，請確認是「複製全部資料」得到的內容')}});
+renderPrizes();render();idle();drawPeople();
 cloudLoad(false);
 }
 </script>

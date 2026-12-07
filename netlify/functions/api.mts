@@ -10,8 +10,9 @@ import type { Config, Context } from "@netlify/functions";
 
 type Meta = {
   id: string; salt: string; title: string; eligible: string[];
-  status: "lobby" | "ready" | "open" | "closed" | "scored" | "done";
-  q: number; total: number; qText: string; limit: number; startAt: number; closedAt?: number;
+  status: "lobby" | "ready" | "open" | "closed" | "scored" | "running" | "done";
+  questions?: { q: string; o: string[] }[];   // 自己作答模式：只有題目和選項，不含正確答案
+  q: number; total: number; qText: string; qOpts?: string[]; limit: number; startAt: number; closedAt?: number;
   scores: Record<string, Record<string, number>>; // 題號 → { pid: 答對用時毫秒 }
   keys: Record<string, string>;                    // 題號 → 正確答案文字
   createdAt: number;
@@ -35,7 +36,7 @@ const saveMeta = (st: ReturnType<typeof store>, m: Meta) => st.setJSON(`g/${m.id
 function publicState(m: Meta, now: number) {
   return {
     id: m.id, title: m.title, salt: m.salt, status: m.status, q: m.q, total: m.total,
-    qText: m.qText, limit: m.limit, startAt: m.startAt, now,
+    qText: m.qText, qOpts: m.qOpts || [], limit: m.limit, startAt: m.startAt, now,
   };
 }
 
@@ -73,6 +74,7 @@ export default async (req: Request, _context: Context) => {
           out.myAnswer = ans;
           out.myCorrect = Object.values(m.scores).filter((s) => s[pid] !== undefined).length;
           if (m.status === "scored" || m.status === "done") out.lastCorrect = m.scores[m.q]?.[pid] !== undefined;
+          if (m.questions) { const { blobs } = await st.list({ prefix: `g/${m.id}/pa/${pid}/` }); out.progress = blobs.length; }
         }
       }
       return json(out);
@@ -104,6 +106,39 @@ export default async (req: Request, _context: Context) => {
       const r = await st.setJSON(`g/${m.id}/a/${q}/${pid}`, { t: text, ms }, { onlyIfNew: true });
       if (!r.modified) return json({ error: "already" }, 409);
       return json({ ok: true, ms });
+    }
+
+    /* ---------- 自己作答模式：每個人一題接一題 ---------- */
+    if (path === "next" && req.method === "POST") {
+      const m = await current(st);
+      if (!m || !m.questions) return json({ error: "no-game" }, 409);
+      const pid = body.pid;
+      if (!isPid(pid)) return json({ error: "bad" }, 400);
+      if (m.status !== "running") return json({ error: m.status === "done" ? "finished" : "not-started" }, 409);
+      if (now < m.startAt) return json({ error: "too-early", startAt: m.startAt, now }, 409);
+      if (!(await st.get(`g/${m.id}/p/${pid}`, { type: "json" }))) return json({ error: "not-joined" }, 403);
+      const { blobs } = await st.list({ prefix: `g/${m.id}/pa/${pid}/` });
+      const n = blobs.length + 1, total = m.questions.length;
+      if (n > total) return json({ done: true, total, now });
+      const sk = `g/${m.id}/sv/${pid}/${n}`;
+      await st.setJSON(sk, { at: now }, { onlyIfNew: true });
+      const sv = (await st.get(sk, { type: "json" })) as { at: number };
+      const qq = m.questions[n - 1];
+      return json({ n, total, q: qq.q, o: qq.o, servedAt: sv.at, limit: m.limit, now });
+    }
+    if (path === "answer2" && req.method === "POST") {
+      const m = await current(st);
+      if (!m || !m.questions) return json({ error: "no-game" }, 409);
+      const pid = body.pid, n = Number(body.n);
+      if (!isPid(pid) || !(n >= 1 && n <= m.questions.length)) return json({ error: "bad" }, 400);
+      if (m.status !== "running") return json({ error: "closed" }, 409);
+      const sv = (await st.get(`g/${m.id}/sv/${pid}/${n}`, { type: "json" })) as { at: number } | null;
+      if (!sv) return json({ error: "not-served" }, 409);
+      const ms = now - sv.at;
+      let t = cleanText(body.text, 4).toUpperCase();
+      if (m.limit && ms > m.limit * 1000 + 1500) t = "";            // 超時算沒作答
+      const r = await st.setJSON(`g/${m.id}/pa/${pid}/${n}`, { t, ms }, { onlyIfNew: true });
+      return json({ ok: true, ms, already: !r.modified });
     }
 
     /* ---------- 主持人（需要 PIN） ---------- */
@@ -158,6 +193,7 @@ export default async (req: Request, _context: Context) => {
         const q = Number(body.q);
         if (!(q >= 1 && q <= m.total)) return json({ error: "bad" }, 400);
         m.q = q; m.qText = cleanText(body.qText, 200);
+        m.qOpts = Array.isArray(body.qOpts) ? body.qOpts.slice(0, 4).map((s: unknown) => cleanText(s, 60)) : [];
         m.limit = Math.min(300, Math.max(0, Number(body.limit) || 0));
         m.startAt = now + 3000; // 3 秒預備
         m.status = "open"; delete m.scores[q]; delete m.closedAt;
@@ -190,6 +226,36 @@ export default async (req: Request, _context: Context) => {
         const map: Record<string, number> = {};
         for (const r of ans) { const pid = r.key.split("/").pop()!; if (correct.includes(pid)) map[pid] = r.v.ms; }
         m.scores[q] = map; m.keys[q] = cleanText(body.key, 60); m.status = "scored";
+        await saveMeta(st, m);
+        return json({ ok: true, meta: m });
+      }
+
+      if (action === "start" && req.method === "POST") {
+        const qs = Array.isArray(body.questions) ? body.questions.slice(0, 30) : [];
+        if (!qs.length) return json({ error: "bad" }, 400);
+        m.questions = qs.map((x: any) => ({ q: cleanText(x?.q, 200), o: (Array.isArray(x?.o) ? x.o : []).slice(0, 4).map((s: unknown) => cleanText(s, 60)) }));
+        m.total = m.questions.length; m.limit = Math.min(300, Math.max(0, Number(body.limit) || 0));
+        m.startAt = now + 3000; m.status = "running"; m.scores = {}; m.keys = {};
+        await saveMeta(st, m);
+        return json({ ok: true, meta: m, now });
+      }
+      if (action === "progress") {
+        const [{ blobs }, ps] = await Promise.all([st.list({ prefix: `g/${m.id}/pa/` }), listJSON(st, `g/${m.id}/p/`)]);
+        const cnt: Record<string, number> = {};
+        for (const b of blobs) { const pid = b.key.split("/")[3]; cnt[pid] = (cnt[pid] || 0) + 1; }
+        return json({ total: m.total, players: ps.map((r) => { const pid = r.key.split("/").pop()!; return { pid, mask: r.v.mask, at: r.v.at, done: cnt[pid] || 0 }; }) });
+      }
+      if (action === "allanswers") {
+        const rows = await listJSON(st, `g/${m.id}/pa/`);
+        return json({ answers: rows.map((r) => { const s = r.key.split("/"); return { pid: s[3], q: Number(s[4]), t: r.v.t, ms: r.v.ms }; }) });
+      }
+      if (action === "scoreall" && req.method === "POST") {
+        const scores: Record<string, Record<string, number>> = {};
+        for (const [q, mp] of Object.entries(body.scores || {})) {
+          scores[q] = {};
+          for (const [pid, ms] of Object.entries(mp as Record<string, number>)) if (isPid(pid) && typeof ms === "number") scores[q][pid] = ms;
+        }
+        m.scores = scores; m.keys = body.keys && typeof body.keys === "object" ? body.keys : {}; m.status = "done";
         await saveMeta(st, m);
         return json({ ok: true, meta: m });
       }

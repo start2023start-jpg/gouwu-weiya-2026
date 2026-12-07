@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:default}
 input,textarea{width:100%;border-radius:12px;border:2px solid var(--line);background:#2a0207;padding:10px 12px;font-size:17px}
 input{min-height:48px}
 [hidden]{display:none!important}
-h1{margin:0;text-align:center;font-weight:900;color:var(--gold);font-size:clamp(28px,4.4vw,48px);line-height:1.1;text-shadow:0 3px 0 #7a0010}
+h1{margin:clamp(34px,5vh,48px) 0 0;text-align:center;font-weight:900;color:var(--gold);font-size:clamp(26px,3.6vw,44px);text-wrap:balance;line-height:1.1;text-shadow:0 3px 0 #7a0010}
 .sub{margin:4px 0 0;text-align:center;color:var(--mute)}
 section{max-width:1240px;margin:clamp(14px,2.5vh,30px) auto 0}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,28px)}
@@ -45,6 +45,12 @@ label{display:block;font-weight:700;margin:14px 0 6px}
 .qshow{font-size:clamp(40px,min(6.4vw,9vh),104px);font-weight:900;line-height:1.15;margin:6px 0 10px;text-wrap:balance;text-shadow:0 4px 0 #5e0612}
 #qLive .huge{font-size:clamp(52px,9vh,110px)}
 #qLive .qn{font-size:clamp(26px,4vh,40px)}
+.qopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.4vw,18px);margin:4px 0 12px}
+.qo{display:flex;align-items:center;gap:12px;padding:clamp(8px,1.4vh,16px) 14px;border-radius:16px;background:rgba(0,0,0,.25);border:2px solid var(--line);font-size:clamp(20px,3.4vh,36px);font-weight:900;text-align:start}
+.qo b{flex:none;display:grid;place-items:center;width:1.6em;height:1.6em;border-radius:10px;background:var(--gold);color:#7a0010;font-family:Bungee,sans-serif}
+.qo.right{background:var(--gold);color:#7a0010;border-color:#fff3a0}.qo.right b{background:#7a0010;color:var(--gold)}
+.qo.dim{opacity:.35}
+@media(max-width:700px){.qopts{grid-template-columns:minmax(0,1fr)}}
 .meter{height:16px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:16px 0}
 .meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
@@ -68,6 +74,15 @@ td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
 .bank{margin:0 0 10px;padding-inline-start:1.6em;max-height:260px;overflow:auto;font-size:15px}
 .bank li{padding:3px 0}.bank b{color:var(--gold);font-weight:700}
+.bq{border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px}
+.bqh{display:grid;grid-template-columns:2em minmax(0,1fr) 48px;gap:8px;align-items:center}
+.bqh .no{font-weight:900;color:var(--gold);text-align:center}.bqh button{padding:0}
+.bqo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-inline-start:2.5em}
+.bo{display:flex;align-items:center;gap:6px;border-radius:10px;padding:2px 6px;border:2px solid transparent}
+.bo.on{border-color:var(--gold);background:rgba(255,201,60,.14)}
+.bo input[type=radio]{width:24px;height:24px;min-height:0;accent-color:#ffc93c;flex:none}
+.bo b{color:var(--gold);font-family:Bungee,sans-serif}
+@media(max-width:700px){.bqo{grid-template-columns:minmax(0,1fr);padding-inline-start:0}}
 .brow{display:grid;grid-template-columns:2em minmax(0,2.4fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
 .brow .no{font-weight:900;color:var(--gold);text-align:center}.brow button{padding:0}
 @media(max-width:600px){.brow{grid-template-columns:1.6em minmax(0,1fr) 48px}.brow .a{grid-column:2}}
@@ -122,6 +137,11 @@ td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
 .savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;padding:14px;border-radius:14px;background:rgba(255,201,60,.12);border:2px solid var(--gold)}
 .savebtn{background:var(--gold)!important;color:#7a0010;border-color:var(--gold)!important;font-size:18px;padding:0 26px}
 .smsg{font-size:15px;color:var(--mute);font-weight:700}
+.addp{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.autonote{color:var(--gold);font-weight:700}
+.autolbl{display:flex!important;align-items:center;gap:10px;font-weight:700}
+.autolbl input{width:26px;height:26px;min-height:0;accent-color:#ffc93c}
+.runchips span.fin{background:var(--gold);color:#7a0010}
 .err{color:#ffe08a;min-height:1.4em;margin:8px 0 0}
 .small{font-size:14px;color:var(--mute)}
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
@@ -156,6 +176,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
         <textarea id="eligible" rows="9" placeholder="一行一支電話"></textarea>
         <div class="row" style="margin-top:8px"><button id="bReal">輸入真的電話</button><button id="bImport">從第一階段匯入未中獎名單</button><span class="small" id="eligCnt"></span></div>
         <p class="hint" id="phoneNote">預先放的是 15 支範例電話和名字，正式用之前按「輸入真的電話」換掉。名字只在第二階段頒獎時顯示。</p>
+        <p class="hint autonote" id="autoNote" hidden></p>
+        <div class="addp"><input id="apPhone" type="tel" inputmode="tel" placeholder="電話" aria-label="新增的電話"><input id="apName" placeholder="名字" aria-label="新增的名字"><button id="bAddP">＋ 加一個人</button></div>
         <p class="hint">電話和名字都不會上傳：只上傳加密雜湊確認作答的人在名單裡，名字只存在這台 iPad。</p>
       </div>
       <div>
@@ -163,15 +185,16 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
         <ol class="bank" id="bankList"></ol>
         <div class="row"><button id="bEditBank">編輯題目</button></div>
         <input id="nq" type="hidden">
-        <label for="limit">每題作答秒數</label>
+        <label for="limit">每題作答秒數（大家都答完就提早結束）</label>
         <input id="limit" type="number" min="5" max="300" value="20">
+        <label class="autolbl"><input type="checkbox" id="autoNext" checked> 每題結束後 2 秒自動跳下一題</label>
         <label>獎品</label>
         <p class="hint" style="margin:0">獎品在現場的 10 顆實體氣球裡，系統不用知道是什麼。搶答結束後，依名次叫號，前 10 名輪流上台選氣球、自己戳破。</p>
       </div>
     </div>
     <div id="bankEd" hidden style="margin-top:22px;border-top:2px solid var(--line);padding-top:18px">
       <h2 style="color:var(--gold);margin:0">編輯題目</h2>
-      <p class="hint">改了就自動存在這台 iPad。答案可以用 / 分隔多種寫法，例如：玉山 / 玉山主峰。</p>
+      <p class="hint">每題 3 個選項，點選項前面的圓圈，標示哪一個是正確答案。改了會自動儲存。</p>
       <div id="bankRows" style="display:grid;gap:10px;margin-top:12px"></div>
       <div class="row" style="margin-top:14px"><button id="bAddQ">＋ 加一題</button><button id="bResetBank">恢復預設題目</button><button id="bDoneBank" style="border-color:var(--gold)">完成</button></div>
     </div>
@@ -190,9 +213,9 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     <p class="url" id="url"></p>
     <p class="qtext"><span id="joinN">0</span> / <span id="eligN">0</span> 人已加入</p>
     <div class="chips" id="chips"></div>
-    <p class="ready" id="readyMsg" hidden>全部到齊！可以開始第 1 題了</p>
-    <div class="row" style="justify-content:center;margin-top:24px"><button class="go hb" id="bFirst" disabled>開始第 1 題</button></div>
-    <p class="small" id="waitAll" style="margin-top:10px">全部的人加入後才能開始，大家同步作答比較公平</p>
+    <p class="ready" id="readyMsg" hidden>全部到齊！可以開始作答了</p>
+    <div class="row" style="justify-content:center;margin-top:24px"><button class="go hb" id="bFirst" disabled>開始作答</button></div>
+    <p class="small" id="waitAll" style="margin-top:10px">全部的人加入後才能開始，大家同時開始作答比較公平</p>
     <p style="margin-top:6px"><button id="bForce" class="hb" style="min-height:40px;font-size:14px;border-color:rgba(255,201,60,.25)">有人缺席，強制開始</button></p>
   </div>
 </section>
@@ -211,11 +234,28 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     </div>
     <div id="qLive" hidden>
       <p class="qshow" id="qShow"></p>
+      <div class="qopts" id="qOptsShow"></div>
       <div class="huge" id="qT"></div>
       <div class="meter"><i id="qMeter"></i></div>
       <p class="qtext">已作答 <span id="ansN">0</span> / <span id="joinN2">0</span></p>
       <button id="bClose" class="hb">提早截止</button>
     </div>
+  </div>
+</section>
+
+<!-- 3b 大家自己作答中：電視輪播題目＋進度 -->
+<section id="sRun" hidden class="center">
+  <div class="card">
+    <div class="qn" id="runN"></div>
+    <p class="qshow" id="runQ"></p>
+    <div class="qopts" id="runOpts"></div>
+    <div class="meter"><i id="runMeter"></i></div>
+    <p class="qtext" id="runStat">大家正在手機上作答…</p>
+    <div class="chips runchips" id="runChips"></div>
+    <p class="ready" id="runDone" hidden>全部作答完畢！</p>
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="go hb" id="bReveal2" disabled>公布答案</button></div>
+    <p class="small" id="runWait" style="margin-top:8px">全部的人答完 10 題，「公布答案」才會亮起來</p>
+    <p style="margin-top:6px"><button id="bForceEnd" class="hb" style="min-height:40px;font-size:14px;border-color:rgba(255,201,60,.25)">有人沒答完，強制結束</button></p>
   </div>
 </section>
 
@@ -236,9 +276,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="card">
     <div class="row" style="justify-content:space-between;align-items:baseline"><div class="qn" id="sN"></div><p class="qtext" id="sKey" style="margin:0"></p></div>
     <p class="qtext" id="sFast" style="font-size:clamp(20px,3vh,30px)"></p>
-    <h2 style="color:var(--gold);margin:18px 0 6px">目前排名（前 10）</h2>
-    <table><thead><tr><th>名次</th><th>電話</th><th class="n">答對</th><th class="n">答對總用時</th></tr></thead><tbody id="board"></tbody></table>
-    <div class="row" style="justify-content:center;margin-top:22px"><button class="go hb" id="bNext">下一題</button></div>
+    <table hidden><tbody id="board"></tbody></table>
+    <div class="row" style="justify-content:center;margin-top:22px;gap:14px"><button id="bPause" class="hb" hidden>暫停</button><button class="go hb" id="bNext">下一題</button></div>
   </div>
 </section>
 
@@ -247,6 +286,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
   <div class="card ansc">
     <div class="qn" id="aN"></div>
     <p class="qshow" id="aQ"></p>
+    <div class="qopts" id="aOpts"></div>
     <div id="aBox" hidden>
       <p class="alabel">答案</p>
       <p class="aans" id="aA"></p>
@@ -261,7 +301,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <section id="sFinal" hidden>
   <div id="reveal" hidden></div><button id="bReveal" hidden></button>
   <div class="card" id="finalTable" hidden>
-    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="color:var(--gold);margin:0;font-size:clamp(26px,4vh,40px)">最終排名</h2><span class="ftip">主持人按「叫上台」，請他上台選氣球</span></div>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="color:var(--gold);margin:0;font-size:clamp(26px,4vh,40px)">最終排名</h2><span class="ftip">主持人按「上台」，請他上台選氣球</span></div>
     <p class="small">排名規則：答對題數多的在前；題數一樣，比答對題目的作答總時間，越快越前面。前 10 名依序選氣球。</p>
     <table><thead><tr><th>名次</th><th>名字</th><th>電話</th><th class="n">答對</th><th class="n">總用時</th><th>選氣球順序</th></tr></thead><tbody id="final"></tbody></table>
     <div class="row" style="margin-top:16px"><button id="bCopy" class="hb">複製結果</button><button id="bNewGame" class="hb">結束並清除這場</button></div>
@@ -297,25 +337,29 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SECTIONS=['sGate','sSetup','sLobby','sQ','sReview','sRound','sAns','sFinal','sBalloon'];
-const go=s=>{SECTIONS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0);if(typeof bgmDuck==='function'){if(s==='sFinal'||s==='sBalloon')bgmStop(true);else bgmDuck(s==='sQ'?.25:s==='sAns'?.45:1)}};
+const SECTIONS=['sGate','sSetup','sLobby','sQ','sRun','sReview','sRound','sAns','sFinal','sBalloon'];
+const go=s=>{SECTIONS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0);if(typeof bgmDuck==='function'){if(s==='sFinal'||s==='sBalloon')bgmStop(true);else bgmDuck(s==='sQ'||s==='sRun'?.3:s==='sAns'?.45:1)}};
 const sec=ms=>(ms/1000).toFixed(2)+' 秒';
 const CFG_KEY='weiya-quiz-host';
 const SAMPLE_PRIZES=['現金 6,000 元','Apple AirPods','全聯禮券 3,000 元','Starbucks 隨行卡 2,000 元','電影票 4 張','保溫杯組','迷你電風扇','按摩枕','零食大禮包','精美筆記本'].join('\n');
 const DEFAULT_BANK=[
-  {q:'台灣最高的山是哪一座？',a:'玉山 / 玉山主峰'},
-  {q:'台北 101 地上有幾層樓？',a:'101'},
-  {q:'一年之中有幾個月有 31 天？',a:'7 / 七'},
-  {q:'尾牙通常是農曆幾月十六日？',a:'12 / 十二 / 十二月 / 12月'},
-  {q:'2026 年是什麼生肖年？',a:'馬 / 馬年'},
-  {q:'珍珠奶茶的珍珠主要是用什麼粉做的？',a:'樹薯粉 / 樹薯 / 木薯粉 / 木薯'},
-  {q:'台灣現在有幾個直轄市？',a:'6 / 六'},
-  {q:'一打是幾個？',a:'12 / 十二'},
-  {q:'彩虹通常說有幾種顏色？',a:'7 / 七'},
-  {q:'「狗屋」的英文怎麼說？',a:'doghouse / dog house / kennel'}];
+  {q:'台灣最高的山是哪一座？',o:['玉山','雪山','合歡山'],c:0},
+  {q:'台北 101 地上有幾層樓？',o:['88 層','101 層','110 層'],c:1},
+  {q:'一年之中有幾個月有 31 天？',o:['7 個','6 個','8 個'],c:0},
+  {q:'尾牙通常是農曆幾月十六日？',o:['十一月','十二月','一月'],c:1},
+  {q:'2026 年是什麼生肖年？',o:['蛇','羊','馬'],c:2},
+  {q:'珍珠奶茶的珍珠主要是用什麼粉做的？',o:['糯米粉','樹薯粉','麵粉'],c:1},
+  {q:'台灣現在有幾個直轄市？',o:['5 個','7 個','6 個'],c:2},
+  {q:'一打是幾個？',o:['10 個','12 個','20 個'],c:1},
+  {q:'彩虹通常說有幾種顏色？',o:['5 種','6 種','7 種'],c:2},
+  {q:'「狗屋」的英文怎麼說？',o:['doghouse','cathouse','birdhouse'],c:0}];
+const LET='ABC';
+function normBank(b){return(Array.isArray(b)?b:[]).map(x=>{if(x&&Array.isArray(x.o))return{q:String(x.q||''),o:[0,1,2].map(j=>String(x.o[j]||'')),c:[0,1,2].includes(x.c)?x.c:0};
+  const a=String((x&&x.a)||'').split('/')[0].trim();return{q:String((x&&x.q)||''),o:[a,'',''],c:0}})}
 const SAMPLE_PHONES=['0912-345-678 王小明','0921-556-302 林雅婷','0933-108-447 陳志豪','0958-772-019 張家瑜','0910-224-365 黃冠廷','0987-631-250 吳佩珊','0919-480-736 李承翰','0928-905-114 蔡宜蓁','0936-217-883 許文傑','0972-358-601 鄭雅文','0915-643-920 謝宗翰','0955-019-478 劉怡君','0939-726-145 楊俊宏','0918-302-596 洪欣怡','0963-841-207 郭子軒'].join('\n');
 let C={pin:'',title:'',limit:20,total:10,prizes:SAMPLE_PRIZES,eligible:SAMPLE_PHONES,bank:DEFAULT_BANK};
 try{C={...C,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
+C.bank=normBank(C.bank);if(!C.bank.length)C.bank=normBank(DEFAULT_BANK);
 if(!String(C.eligible||'').trim()||C.eligible===SAMPLE_PHONES.replace(/ \S+/g,''))C.eligible=SAMPLE_PHONES;
 if(!C.limitV2){C.limit=20;C.limitV2=1}
 if(!C.pin){try{C.pin=JSON.parse(localStorage.getItem('weiya-phone-lottery-v1')||'{}').pin||''}catch(e){}}
@@ -444,36 +488,57 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 
 /* ---------- 1 設定 ---------- */
 function drawBank(){
-  const B=C.bank.filter(x=>x.q.trim()||x.a.trim());C.total=Math.max(1,B.length);
-  $('bankCnt').textContent=`共 ${B.length} 題`+(JSON.stringify(C.bank)===JSON.stringify(DEFAULT_BANK)?'（範例題目，請改成你的）':'');
-  $('bankList').innerHTML=B.map(x=>`<li>${esc(x.q)}　<b>${esc(x.a)}</b></li>`).join('')||'<li>還沒有題目</li>'}
+  const B=C.bank.filter(x=>x.q.trim());C.total=Math.max(1,B.length);
+  $('bankCnt').textContent=`共 ${B.length} 題`+(JSON.stringify(C.bank)===JSON.stringify(normBank(DEFAULT_BANK))?'（範例題目，請改成你的）':'');
+  $('bankList').innerHTML=B.map(x=>`<li>${esc(x.q)}　<b>${LET[x.c]} ${esc(x.o[x.c])}</b></li>`).join('')||'<li>還沒有題目</li>'}
 function drawBankRows(){
-  $('bankRows').innerHTML=C.bank.map((x,i)=>`<div class="brow" data-i="${i}"><span class="no">${i+1}</span><input data-k="q" value="${esc(x.q)}" placeholder="題目" aria-label="第 ${i+1} 題題目"><input class="a" data-k="a" value="${esc(x.a)}" placeholder="正確答案" aria-label="第 ${i+1} 題答案"><button data-del aria-label="刪除這題">✕</button></div>`).join('')}
+  $('bankRows').innerHTML=C.bank.map((x,i)=>`<div class="bq" data-i="${i}"><div class="bqh"><span class="no">${i+1}</span><input data-k="q" value="${esc(x.q)}" placeholder="題目" aria-label="第 ${i+1} 題題目"><button data-del aria-label="刪除這題">✕</button></div>
+    <div class="bqo">${[0,1,2].map(j=>`<div class="bo ${x.c===j?'on':''}"><input type="radio" name="c${i}" data-c="${j}" ${x.c===j?'checked':''} aria-label="選項 ${LET[j]} 是正確答案"><b>${LET[j]}</b><input data-o="${j}" value="${esc(x.o[j])}" placeholder="選項 ${LET[j]}" aria-label="第 ${i+1} 題選項 ${LET[j]}"></div>`).join('')}</div></div>`).join('')}
 $('bEditBank').addEventListener('click',()=>{drawBankRows();$('bankEd').hidden=false;$('bankEd').scrollIntoView({behavior:RM?'auto':'smooth'})});
 $('bDoneBank').addEventListener('click',()=>{$('bankEd').hidden=true;drawBank()});
-$('bankRows').addEventListener('input',e=>{const r=e.target.closest('.brow');if(!r)return;C.bank=C.bank.map(x=>({...x}));C.bank[+r.dataset.i][e.target.dataset.k]=e.target.value;saveC();drawBank()});
-$('bankRows').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;C.bank=C.bank.filter((_,i)=>i!==+e.target.closest('.brow').dataset.i);saveC();drawBankRows();drawBank()});
-$('bAddQ').addEventListener('click',()=>{C.bank=[...C.bank,{q:'',a:''}];saveC();drawBankRows();drawBank();const ins=$('bankRows').querySelectorAll('input[data-k=q]');ins[ins.length-1]?.focus()});
+function bankEdit(e){const r=e.target.closest('.bq');if(!r)return;const i=+r.dataset.i;C.bank=C.bank.map(x=>({...x,o:[...x.o]}));const x=C.bank[i],t=e.target;
+  if(t.dataset.k==='q')x.q=t.value;else if(t.dataset.o!=null)x.o[+t.dataset.o]=t.value;else if(t.dataset.c!=null){x.c=+t.dataset.c;r.querySelectorAll('.bo').forEach((d,j)=>d.classList.toggle('on',j===x.c))}
+  saveC();drawBank()}
+$('bankRows').addEventListener('input',bankEdit);$('bankRows').addEventListener('change',e=>{if(e.target.dataset.c!=null)bankEdit(e)});
+$('bankRows').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;C.bank=C.bank.filter((_,i)=>i!==+e.target.closest('.bq').dataset.i);saveC();drawBankRows();drawBank()});
+$('bAddQ').addEventListener('click',()=>{C.bank=[...C.bank,{q:'',o:['','',''],c:0}];saveC();drawBankRows();drawBank();const ins=$('bankRows').querySelectorAll('input[data-k=q]');ins[ins.length-1]?.focus()});
 let armB=false;$('bResetBank').addEventListener('click',()=>{if(!armB){armB=true;$('bResetBank').textContent='再按一次確認恢復';setTimeout(()=>{armB=false;$('bResetBank').textContent='恢復預設題目'},3000);return}
-  C.bank=DEFAULT_BANK.map(x=>({...x}));saveC();drawBankRows();drawBank();armB=false;$('bResetBank').textContent='恢復預設題目'});
-const bankQ=n=>C.bank.filter(x=>x.q.trim()||x.a.trim())[n-1]||{q:'',a:''};
+  C.bank=normBank(DEFAULT_BANK);saveC();drawBankRows();drawBank();armB=false;$('bResetBank').textContent='恢復預設題目'});
+const bankQ=n=>C.bank.filter(x=>x.q.trim())[n-1]||{q:'',o:['','',''],c:0};
 drawBank();
-$('pin').value=C.pin;$('limit').value=C.limit;$('eligible').value=C.eligible;
+$('pin').value=C.pin;$('limit').value=C.limit;$('autoNext').checked=C.autoNext!==false;
+$('autoNext').addEventListener('change',()=>{C.autoNext=$('autoNext').checked;saveC()});$('eligible').value=C.eligible;
 const updCnt=()=>{$('eligCnt').textContent=`${parsePhones($('eligible').value).length} 支有效電話`;$('phoneNote').hidden=$('eligible').value!==SAMPLE_PHONES};
 updCnt();
 ['pin','limit','eligible'].forEach(id=>$(id).addEventListener('input',()=>{C.pin=$('pin').value.trim();C.limit=+$('limit').value||20;C.eligible=$('eligible').value;saveC();updCnt()}));
 $('bReal').addEventListener('click',()=>{
   if($('eligible').value===SAMPLE_PHONES){$('eligible').value='';C.eligible='';saveC();updCnt()}
   $('eligible').placeholder='一行一個人：電話 空格 名字，例如 0912345678 王小明';$('eligible').focus();$('eligible').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})});
+/* 第一階段沒抽中的人，自動進第二階段（同一台裝置） */
+function stage1Rest(){try{const L=JSON.parse(localStorage.getItem('weiya-phone-lottery-v1')||'null');if(!L||!L.phones)return null;
+  const won=new Set((L.results||[]).map(r=>r.ph));const rest=parseEntries(L.phones).filter(e=>!won.has(e.d));
+  return{text:rest.map(e=>e.name?e.d+' '+e.name:e.d).join('\n'),n:rest.length,won:won.size,title:L.title||''}}catch(e){return null}}
+function autoImport(){
+  const r=stage1Rest();if(!r||!r.n)return false;
+  const sample=C.eligible===SAMPLE_PHONES||!String(C.eligible||'').trim();
+  if(!(C.autoImp||sample))return false;
+  if(C.eligible!==r.text){C.eligible=r.text;$('eligible').value=r.text;C.title=r.title;C.autoImp=true;saveC();updCnt()}
+  C.autoImp=true;$('autoNote').hidden=false;$('autoNote').textContent=`已自動帶入第一階段沒抽中的 ${r.n} 人（排除 ${r.won} 位得獎者）`;return true}
+$('eligible').addEventListener('input',()=>{if(C.autoImp){C.autoImp=false;saveC();$('autoNote').hidden=true}});
+$('bAddP').addEventListener('click',()=>{
+  const d=$('apPhone').value.trim(),n=$('apName').value.trim();if(!d){$('apPhone').focus();return}
+  const v=$('eligible').value.trim();$('eligible').value=(v&&v!==SAMPLE_PHONES?v+'\n':'')+(n?d+' '+n:d);
+  C.eligible=$('eligible').value;C.autoImp=false;$('autoNote').hidden=true;saveC();updCnt();$('apPhone').value='';$('apName').value='';$('apPhone').focus()});
 $('bImport').addEventListener('click',()=>{
   try{const L=JSON.parse(localStorage.getItem('weiya-phone-lottery-v1')||'null');
     if(!L){$('eSetup').textContent='這台裝置上找不到第一階段的抽獎紀錄，請直接貼上名單';return}
     const won=new Set((L.results||[]).map(r=>r.ph));
     const rest=parseEntries(L.phones||'').filter(e=>!won.has(e.d));
-    $('eligible').value=rest.map(e=>e.name?e.d+' '+e.name:e.d).join('\n');C.eligible=$('eligible').value;C.title=L.title||'';saveC();updCnt();
+    $('eligible').value=rest.map(e=>e.name?e.d+' '+e.name:e.d).join('\n');C.eligible=$('eligible').value;C.title=L.title||'';C.autoImp=true;saveC();updCnt();
     $('eSetup').textContent=`已匯入 ${rest.length} 人（排除第一階段 ${won.size} 位得獎者）`;
   }catch(e){$('eSetup').textContent='匯入失敗，請直接貼上名單'}});
 $('bCreate').addEventListener('click',async()=>{
+  autoImport();
   const phones=parsePhones($('eligible').value);
   if(!C.pin){$('eSetup').textContent='請先輸入主持人 PIN';return}
   if(!phones.length){$('eSetup').textContent='名單是空的';return}
@@ -504,14 +569,57 @@ let armF=false;$('bForce').addEventListener('click',()=>{
   armF=false;$('bForce').textContent='有人缺席，強制開始';$('bFirst').disabled=false;$('bFirst').click()});
 
 /* ---------- 3 出題 ---------- */
-let liveT=null,qNo=1,closing=false;
-function prepQ(n){qNo=n;go('sQ');$('qN').textContent=`第 ${n} / ${M.total} 題`;$('qPrep').hidden=false;$('qLive').hidden=true;$('qText').value=bankQ(n).q;$('qLimit').value=C.limit;$('bOpen').disabled=false}
+let liveT=null,qNo=1,closing=false,lastAnswered=0,lastJoined=0;
+function prepQ(n){if(n===1)startRun();else openQ(n)}
+/* ---------- 自己作答模式：大家在手機上一題接一題，電視輪播題目、顯示進度 ---------- */
+let runT=null;
+async function startRun(){
+  const qs=C.bank.filter(x=>x.q.trim()).map(x=>({q:x.q,o:x.o}));
+  try{const t0=Date.now();const r=await api('host/start',{questions:qs,limit:C.limit});offset=r.now-(t0+Date.now())/2;M=r.meta}
+  catch(e){alertBox('開始失敗：'+e.message);return}
+  runView()}
+function runView(){
+  go('sRun');$('runDone').hidden=true;$('runWait').hidden=false;$('bReveal2').disabled=true;$('bReveal2').classList.remove('pulse');
+  let slide=0,lastSlide=0,lastPoll=0,allDone=false,lastSec=null;
+  const qsShow=M.questions||[];
+  const showSlide=()=>{const b=qsShow[slide]||{q:'',o:[]};$('runN').textContent=`第 ${slide+1} / ${qsShow.length} 題`;$('runQ').textContent=b.q;
+    $('runOpts').innerHTML=(b.o||[]).map((o,i)=>o?`<div class="qo"><b>${LET[i]}</b><span>${esc(o)}</span></div>`:'').join('')};
+  clearInterval(runT);
+  runT=setInterval(async()=>{
+    const now=sNow();
+    if(now<M.startAt){const s=Math.ceil((M.startAt-now)/1000);$('runN').textContent='預備';$('runQ').textContent=s;$('runOpts').innerHTML='';if(s!==lastSec){lastSec=s;tone(880,.12,{type:'square',v:.2})}return}
+    if(Date.now()-lastSlide>6000&&qsShow.length){lastSlide=Date.now();showSlide();slide=(slide+1)%qsShow.length}
+    if(Date.now()-lastPoll>2000){lastPoll=Date.now();
+      try{const pr=await api('host/progress');const ps=pr.players,done=ps.filter(p=>p.done>=pr.total).length;
+        $('runStat').textContent=`已完成 ${done} / ${ps.length} 人`;$('runMeter').style.width=(ps.length?done/ps.length*100:0)+'%';
+        $('runChips').innerHTML=ps.map(p=>`<span class="${p.done>=pr.total?'fin':''}">${esc(p.mask)}　${p.done}/${pr.total}</span>`).join('');
+        if(!allDone&&ps.length&&done>=ps.length){allDone=true;$('runDone').hidden=false;$('runWait').hidden=true;$('bReveal2').disabled=false;$('bReveal2').classList.add('pulse');
+          A();horn(0);noise(2.2,{f:6000,type:'highpass',q:.5,v:.6});confetti(220)}
+      }catch(e){}}
+  },250)}
+async function finalizeScores(){
+  const r=await api('host/allanswers');const scores={},keys={};
+  C.bank.filter(x=>x.q.trim()).forEach((b,i)=>{scores[i+1]={};keys[i+1]=`${LET[b.c]} ${b.o[b.c]}`});
+  r.answers.forEach(a=>{const b=bankQ(a.q);if(scores[a.q]&&String(a.t).toUpperCase()===LET[b.c])scores[a.q][a.pid]=a.ms});
+  const s=await api('host/scoreall',{scores,keys});M=s.meta;await refreshPlayers()}
+$('bReveal2').addEventListener('click',async()=>{$('bReveal2').disabled=true;clearInterval(runT);
+  try{await finalizeScores();startAnswers()}catch(e){alertBox('計分失敗：'+e.message);$('bReveal2').disabled=false}});
+let armE=false;$('bForceEnd').addEventListener('click',async()=>{
+  if(!armE){armE=true;$('bForceEnd').textContent='還有人沒答完，再按一次確定結束';setTimeout(()=>{armE=false;$('bForceEnd').textContent='有人沒答完，強制結束'},4000);return}
+  armE=false;$('bForceEnd').textContent='有人沒答完，強制結束';clearInterval(runT);
+  try{await finalizeScores();startAnswers()}catch(e){alertBox('計分失敗：'+e.message)}});
+async function openQ(n){
+  qNo=n;go('sQ');$('qN').textContent=`第 ${n} / ${M.total} 題`;$('qPrep').hidden=true;$('qLive').hidden=false;$('qShow').textContent=bankQ(n).q;$('qOptsShow').innerHTML='';$('qT').textContent='';A();
+  const b=bankQ(n);
+  try{const t0=Date.now();const r=await api('host/open',{q:n,qText:b.q,qOpts:b.o,limit:C.limit});offset=r.now-(t0+Date.now())/2;M=r.meta;startLive()}
+  catch(e){alertBox('開始失敗：'+e.message)}}
 $('bOpen').addEventListener('click',async()=>{
   $('bOpen').disabled=true;A();
   try{const t0=Date.now();const r=await api('host/open',{q:qNo,qText:$('qText').value,limit:+$('qLimit').value||C.limit});offset=r.now-(t0+Date.now())/2;M=r.meta;startLive()}
   catch(e){alertBox(e.message);$('bOpen').disabled=false}});
 function startLive(){
   $('qPrep').hidden=true;$('qLive').hidden=false;$('qShow').textContent=M.qText||'';$('qShow').hidden=!M.qText;closing=false;
+  const ops=(M.qOpts||[]).filter(Boolean);$('qOptsShow').innerHTML=ops.map((o,i)=>`<div class="qo"><b>${LET[i]}</b><span>${esc(o)}</span></div>`).join('');
   let lastSec=null,lastPoll=0;
   clearInterval(liveT);liveT=setInterval(async()=>{
     const now=sNow();
@@ -526,6 +634,11 @@ async function closeQ(){
   if(closing)return;closing=true;clearInterval(liveT);
   tone(180,.6,{type:'sawtooth',v:.5,lp:900});tone(120,.6,{type:'sawtooth',v:.4,lp:600});
   try{const r=await api('host/close',{});M=r.meta}catch(e){}
+  const b=bankQ(qNo);
+  if(b.o.some(Boolean)){   // 選擇題：直接依設定的正確選項計分，不公布
+    try{const a=await api('host/answers?q='+qNo);const correct=a.answers.filter(x=>String(x.t).toUpperCase()===LET[b.c]).map(x=>x.pid);
+      const r=await api('host/score',{q:qNo,correct,key:`${LET[b.c]} ${b.o[b.c]}`});M=r.meta;lastAnswered=a.answers.length;lastJoined=a.joined;await refreshPlayers()}catch(e){alertBox('計分失敗：'+e.message)}
+    showRound();return}
   review()}
 $('bClose').addEventListener('click',closeQ);
 
@@ -533,14 +646,15 @@ $('bClose').addEventListener('click',closeQ);
 let answers=[],groups=[];
 const normAns=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s.,，。!！?？、~～'"「」『』()（）\-_:：;；]/g,'');
 async function review(){
-  go('sReview');$('rN').textContent=`第 ${qNo} 題`;$('key').value=bankQ(qNo).a;
+  go('sReview');$('rN').textContent=`第 ${qNo} 題`;$('key').value='';
   const a=await api('host/answers?q='+qNo);answers=a.answers;
+  lastAnswered=answers.length;lastJoined=a.joined;
   const map=new Map();answers.forEach(x=>{const k=normAns(x.t)||x.t;if(!map.has(k))map.set(k,{k,text:x.t,list:[],on:false});map.get(k).list.push(x)});
   groups=[...map.values()].sort((a,b)=>b.list.length-a.list.length);
   $('noAns').textContent=answers.length?`共 ${answers.length} 人作答，相同答案已自動合併（忽略空白、標點、全半形、大小寫）`:'這題沒有人作答';
   applyKey();setTimeout(()=>$('key').focus(),60)}
 function drawGroups(){
-  $('groups').innerHTML=groups.map((g,i)=>`<tr class="${g.on?'on':''}"><td><input type="checkbox" data-i="${i}" ${g.on?'checked':''} aria-label="算答對"></td><td>${esc(g.text)}</td><td class="n">${g.list.length}</td><td class="n">${sec(Math.min(...g.list.map(x=>x.ms)))}</td></tr>`).join('')}
+  $('groups').innerHTML=groups.map((g,i)=>`<tr class="${g.on?'on':''}"><td><input type="checkbox" data-i="${i}" ${g.on?'checked':''} aria-label="算答對"></td><td>${esc(g.text)}</td><td class="n">${g.list.length}</td><td class="n">${g.list.length?sec(Math.min(...g.list.map(x=>x.ms))):'—'}</td></tr>`).join('')}
 function applyKey(){const keys=$('key').value.split('/').map(normAns).filter(Boolean);groups.forEach(g=>g.on=keys.includes(g.k));drawGroups()}
 $('key').addEventListener('input',applyKey);
 $('groups').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;groups[i].on=e.target.checked;drawGroups()});
@@ -559,22 +673,31 @@ const prizeList=()=>C.prizes.split('\n').map(s=>s.trim()).filter(Boolean);
 
 /* ---------- 5 本題結果 ---------- */
 function showRound(){
-  go('sRound');const q=M.q;$('sN').textContent=`第 ${q} 題結果`;$('sKey').textContent=M.keys[q]?`答案：${M.keys[q]}`:'';
-  const right=Object.entries(M.scores[q]||{}).sort((a,b)=>a[1]-b[1]);const mk=Object.fromEntries(players.map(p=>[p.pid,p.mask]));
-  $('sFast').textContent=right.length?`${right.length} 人答對，最快：${right.slice(0,3).map(([pid,ms])=>`${mk[pid]||'?'}（${sec(ms)}）`).join('、')}`:'這題沒有人答對！';
-  if(right.length){tone(1047,.15,{type:'triangle',v:.3});tone(1319,.3,{type:'triangle',v:.3,when:.12})}else tone(200,.5,{type:'sawtooth',v:.3,lp:800});
-  $('board').innerHTML=ranking().slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td class="ph">${esc(r.mask)}</td><td class="n">${r.c}</td><td class="n">${r.c?sec(r.t):'—'}</td></tr>`).join('')||'<tr><td colspan="4">還沒有人加入</td></tr>';
-  $('bNext').textContent=q>=M.total?'公布最終排名':'下一題'}
-$('bNext').addEventListener('click',async()=>{
+  go('sRound');const q=M.q,last=q>=M.total;
+  $('sN').textContent=last?'全部作答完畢！':`第 ${q} 題結束`;$('sKey').textContent='';
+  $('sFast').textContent=`${lastAnswered} / ${lastJoined||players.length} 人已作答`+(last?'':'　答案最後一起公布');
+  tone(1047,.15,{type:'triangle',v:.3});tone(1319,.3,{type:'triangle',v:.3,when:.12});
+  $('bNext').textContent=last?'公布答案':'下一題';
+  clearInterval(autoT);$('bPause').hidden=true;
+  if(!last&&C.autoNext!==false){   // 自動跳下一題：停 2 秒
+    let left=2;$('bPause').hidden=false;$('bPause').textContent='暫停';
+    const base=`${lastAnswered} / ${lastJoined||players.length} 人已作答`;
+    $('sFast').textContent=`${base}　${left} 秒後自動下一題`;
+    autoT=setInterval(()=>{left--;if(left>0){$('sFast').textContent=`${base}　${left} 秒後自動下一題`;return}
+      clearInterval(autoT);$('bPause').hidden=true;if(!$('sRound').hidden)openQ(M.q+1)},1000)}}
+let autoT=null;
+$('bPause').addEventListener('click',()=>{clearInterval(autoT);$('bPause').hidden=true;$('sFast').textContent=`${lastAnswered} / ${lastJoined||players.length} 人已作答　已暫停，按「下一題」繼續`});
+$('bNext').addEventListener('click',async()=>{clearInterval(autoT);$('bPause').hidden=true;
   if(M.q>=M.total){try{const r=await api('host/finish',{});M=r.meta}catch(e){}startAnswers()}else prepQ(M.q+1)});
 
 /* ---------- 公布答案：一題一個畫面，主持人按「公布答案」才揭曉 ---------- */
 let aIdx=1;
 async function startAnswers(){try{await refreshPlayers()}catch(e){}aIdx=1;go('sAns');showAns(1,false)}
 function showAns(i,open){
-  aIdx=i;const total=M.total||10,key=(M.keys&&M.keys[i])||bankQ(i).a||'',alts=key.split('/').map(s=>s.trim()).filter(Boolean);
-  $('aN').textContent=`第 ${i} / ${total} 題`;$('aQ').textContent=bankQ(i).q||'（題目）';
-  $('aA').textContent=alts[0]||'—';$('aAlt').textContent=alts.length>1?`也算對：${alts.slice(1).join('、')}`:'';
+  aIdx=i;const total=M.total||10,b=bankQ(i),k=(M.keys&&M.keys[i])||'',kc=LET.indexOf(k.trim()[0]),c=kc>=0?kc:b.c;
+  $('aN').textContent=`第 ${i} / ${total} 題`;$('aQ').textContent=b.q||'（題目）';
+  $('aOpts').innerHTML=b.o.map((o,j)=>o?`<div class="qo ${open?(j===c?'right':'dim'):''}"><b>${LET[j]}</b><span>${esc(o)}</span></div>`:'').join('');
+  $('aA').textContent=b.o[c]?`${LET[c]}　${b.o[c]}`:(k||'—');$('aAlt').textContent='';
   const right=Object.keys((M.scores||{})[i]||{}).length;$('aStat').textContent=`${right} 人答對（共 ${players.length} 人）`;
   $('aBox').hidden=!open;$('aShow').hidden=open;$('aNext').hidden=!open;$('aPrev').disabled=i<=1;
   $('aNext').textContent=i>=total?'公布最終排名':'下一題'}
@@ -602,7 +725,7 @@ let called=new Set();
 function showFinalTable(){
   $('finalTable').hidden=false;
   $('final').innerHTML=order.map((r,i)=>{const top=i<BALLOONS,done=called.has(i);
-    return`<tr class="${top?'top':''} ${done?'done':''}"><td>${i+1}</td><td class="nm">${esc(NAMES[r.pid]||'')}</td><td class="ph">${esc(r.mask)}</td><td class="n">${r.c}</td><td class="n">${r.c?sec(r.t):'—'}</td><td>${top?`<span class="ord">${done?'已上台':`第 ${i+1} 個選`}</span><button class="callbtn hb" data-i="${i}" aria-label="請第 ${i+1} 名上台">${done?'再叫一次':'叫上台'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6">沒有參加者</td></tr>'}
+    return`<tr class="${top?'top':''} ${done?'done':''}"><td>${i+1}</td><td class="nm">${esc(NAMES[r.pid]||'')}</td><td class="ph">${esc(r.mask)}</td><td class="n">${r.c}</td><td class="n">${r.c?sec(r.t):'—'}</td><td>${top?`<span class="ord">${done?'已上台':`第 ${i+1} 個選`}</span><button class="callbtn hb" data-i="${i}" aria-label="請第 ${i+1} 名上台">${done?'再叫一次':'上台'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6">沒有參加者</td></tr>'}
 function callUp(i){
   const r=order[i];if(!r)return;called.add(i);
   $('ovN').textContent=`第 ${i+1} 名`;$('ovWho').textContent=NAMES[r.pid]||r.mask;$('ovPh').textContent=NAMES[r.pid]?r.mask:'';
@@ -651,6 +774,7 @@ async function tryResume(){
 $('bResume').addEventListener('click',async()=>{
   try{A();bgmStart();await refreshMeta();await refreshPlayers();await buildNames();$('title').textContent=M.title;qNo=M.q||1;
     if(M.status==='lobby')enterLobby();
+    else if(M.status==='running')runView();
     else if(M.status==='open'){go('sQ');$('qN').textContent=`第 ${qNo} / ${M.total} 題`;startLive()}
     else if(M.status==='closed')review();
     else if(M.status==='scored')showRound();
@@ -682,10 +806,10 @@ let armL=false;$('bLoad').addEventListener('click',()=>{if(!armL){armL=true;$('b
   armL=false;$('bLoad').textContent='從雲端載入';cloudLoad(true)});
 
 async function gate(){
-  try{await api('host/check');go('sSetup');tryResume();cloudLoad(false)}
+  try{await api('host/check');go('sSetup');tryResume();await cloudLoad(false);autoImport()}
   catch(e){go('sGate');if(C.pin&&e.message==='PIN 不對')$('eGate').textContent='PIN 不對，請重新輸入'}}
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();C.pin=$('gatePin').value.trim();$('pin').value=C.pin;saveC();$('eGate').textContent='確認中…';
-  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();cloudLoad(false)}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
+  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();await cloudLoad(false);autoImport()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
 gate();
 }
 </script>

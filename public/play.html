@@ -43,6 +43,13 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
 .bar{height:10px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--gold);width:100%;transition:width .25s linear}
 .ok{font-size:72px;line-height:1}
+.opts{display:grid;gap:12px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:14px;min-height:76px;padding:10px 16px;border-radius:18px;border:3px solid var(--gold);background:#2a0207;color:var(--ink);font-size:clamp(20px,6vw,26px);font-weight:700;text-align:start;box-shadow:0 5px 0 #5e0612}
+.opt b{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--gold);color:#7a0010;font:24px/1 Bungee,sans-serif}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #5e0612}
+.opt:disabled{opacity:.5}
+.opt.picked{background:var(--gold);color:#7a0010;opacity:1}
+.opt.picked b{background:#7a0010;color:var(--gold)}
 .err{color:#ffe08a;font-size:15px;min-height:1.4em;margin:0}
 .foot{font-size:13px;color:var(--mute);text-align:center;opacity:.8}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -85,6 +92,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3
     <p class="qt" id="oText" hidden></p>
     <div class="timer" id="oT"></div>
     <div class="bar"><i id="oBar"></i></div>
+    <div class="opts" id="opts"></div>
     <form id="fAns" style="display:grid;gap:14px;margin-top:6px">
       <input id="ans" type="text" autocomplete="off" autocapitalize="off" enterkeyhint="send" placeholder="輸入答案" aria-label="答案" maxlength="60">
       <button class="btn" id="bAns">送出</button>
@@ -151,32 +159,71 @@ function render(){
   $('title').textContent=S.title||'尾牙搶答';
   if(me.gid!==S.id){me={gid:S.id};saveMe()}          // 新的一場：重新登入
   if(!S.joined){$('me').textContent='';if(lastView!=='vJoin'){show('vJoin');lastView='vJoin'}return}
-  $('me').textContent=`${S.mask||''}　已答對 ${S.myCorrect||0} 題`;
+  $('me').textContent=S.mask||'';
   const st=S.status,now=sNow();
-  if(st==='lobby'){view('vWait');$('wQ').textContent='';$('wMsg').textContent='你已加入！';$('wSub').textContent='看大螢幕，等第 1 題';return}
+  if(st==='running'){   // 自己作答：一題接一題
+    if(sNow()<S.startAt){view('vReady');$('rQ').textContent='1';startTick();return}
+    if(!cur){if(lastView!=='vWait'){view('vWait')}$('wQ').textContent='';$('wMsg').textContent='題目載入中…';$('wSub').textContent='';loadNext();return}
+    if(cur.done){view('vScored');$('scIcon').textContent='🏁';$('scMsg').textContent='你已完成全部題目！';$('scSub').textContent='看大螢幕，等其他人答完';return}
+    if(lastView!=='vOpen'||$('opts').dataset.sig!=='s'+cur.n){view('vOpen');
+      $('oQ').textContent=`${cur.n} / ${cur.total}`;$('oText').hidden=false;$('oText').textContent=cur.q;$('fAns').hidden=true;$('eAns').textContent='';
+      const ops=(cur.o||[]).filter(Boolean);$('opts').dataset.sig='s'+cur.n;
+      $('opts').innerHTML=ops.map((o,i)=>`<button class="opt" data-l="${'ABC'[i]}"><b>${'ABC'[i]}</b><span></span></button>`).join('');
+      [...$('opts').querySelectorAll('.opt span')].forEach((s,i)=>s.textContent=ops[i])}
+    selfTick();return}
+  if(st==='lobby'){view('vWait');$('wQ').textContent='';$('wMsg').textContent='你已加入！';$('wSub').textContent='等主持人按「開始作答」，題目會出現在這裡';return}
   if(st==='open'){
-    if(S.myAnswer){view('vSent');$('sInfo').textContent=`第 ${S.q} 題　用時 ${sec(S.myAnswer.ms)} 秒`;return}
+    if(S.myAnswer){view('vSent');$('sInfo').textContent=`第 ${S.q} 題　你選了 ${optLabel(S.myAnswer.t)}　用時 ${sec(S.myAnswer.ms)} 秒`;return}
     if(now<S.startAt){view('vReady');$('rQ').textContent=S.q;startTick();return}
     const left=S.limit?S.startAt+S.limit*1000-now:Infinity;
     if(left<=0){view('vClosed');$('cInfo').textContent='這題沒有送出答案';return}
-    if(lastView!=='vOpen'){view('vOpen');$('ans').value='';$('eAns').textContent='';$('bAns').disabled=false;setTimeout(()=>$('ans').focus(),50)}
-    $('oQ').textContent=S.q;$('oText').hidden=!S.qText;$('oText').textContent=S.qText||'';startTick();return}
-  if(st==='closed'){view('vClosed');$('cInfo').textContent=S.myAnswer?`你的答案：${S.myAnswer.t}　等主持人公布`:'這題沒有送出答案';return}
-  if(st==='scored'){view('vScored');
-    $('scIcon').textContent=S.lastCorrect?'🎉':'😅';
-    $('scMsg').textContent=S.lastCorrect?'答對了！':(S.myAnswer?'可惜答錯了':'這題沒作答');
-    $('scSub').textContent=`第 ${S.q} 題結束　目前答對 ${S.myCorrect||0} 題${S.q<S.total?'，準備下一題':''}`;return}
-  if(st==='done'){view('vScored');$('scIcon').textContent='🏆';$('scMsg').textContent='比賽結束！';$('scSub').textContent=`你總共答對 ${S.myCorrect||0} 題，看大螢幕公布名次`;return}
+    if(lastView!=='vOpen'){view('vOpen');$('ans').value='';$('eAns').textContent='';$('bAns').disabled=false;$('opts').dataset.sig='';if(!(S.qOpts||[]).filter(Boolean).length)setTimeout(()=>$('ans').focus(),50)}
+    $('oQ').textContent=S.q;$('oText').hidden=!S.qText;$('oText').textContent=S.qText||'';
+    const ops=(S.qOpts||[]).filter(Boolean);
+    $('fAns').hidden=ops.length>0;
+    const sig=S.q+'|'+ops.join('|');
+    if($('opts').dataset.sig!==sig){$('opts').dataset.sig=sig;$('opts').innerHTML=ops.map((o,i)=>`<button class="opt" data-l="${'ABC'[i]}"><b>${'ABC'[i]}</b><span></span></button>`).join('');
+      [...$('opts').querySelectorAll('.opt span')].forEach((s,i)=>s.textContent=ops[i])}
+    startTick();return}
+  if(st==='closed'){view('vClosed');$('cInfo').textContent=S.myAnswer?`你的答案：${optLabel(S.myAnswer.t)}　等主持人公布`:'這題沒有送出答案';return}
+  if(st==='scored'){
+    if(S.q>=S.total){view('vScored');$('scIcon').textContent='🏁';$('scMsg').textContent='比賽結束！';$('scSub').textContent='看大螢幕，等主持人公布答案和名次';return}
+    view('vScored');$('scIcon').textContent='✓';$('scMsg').textContent=`第 ${S.q} 題結束`;
+    $('scSub').textContent=(S.myAnswer?`你選了 ${optLabel(S.myAnswer.t)}。`:'這題沒有作答。')+'答案最後一起公布，準備下一題';return}
+  if(st==='done'){view('vScored');$('scIcon').textContent='🏁';$('scMsg').textContent='比賽結束！';$('scSub').textContent='看大螢幕，等主持人公布答案和名次';cur=null;return}
 }
+function optLabel(t){const i='ABC'.indexOf(String(t).toUpperCase());const o=(S.qOpts||[])[i];return i>=0&&o?`${'ABC'[i]} ${o}`:t}
 function view(v){if(lastView!==v){show(v);lastView=v}}
 
+let cur=null,loading=false,sending=false,stT=null;
+async function loadNext(){
+  if(loading||!me.pid)return;loading=true;
+  try{const r=await api('next',{pid:me.pid});
+    if(r.now)offset=r.now-Date.now();
+    if(r.done)cur={done:true,total:r.total};else if(r.n)cur=r;else cur=null;}catch(e){cur=null}
+  loading=false;render()}
+function selfTick(){
+  if(stT)return;
+  stT=setInterval(()=>{
+    if(!cur||cur.done||!S||S.status!=='running'){clearInterval(stT);stT=null;return}
+    const lim=(cur.limit||0)*1000;if(!lim){$('oT').textContent='';$('oBar').style.width='100%';return}
+    const left=cur.servedAt+lim-sNow();$('oT').textContent=Math.max(0,Math.ceil(left/1000));$('oT').classList.toggle('low',left<5000);
+    $('oBar').style.width=Math.max(0,left/lim*100)+'%';
+    if(left<=0&&!sending)submitSelf('',null)},100)}
+async function submitSelf(t,btn){
+  if(sending||!cur||cur.done)return;sending=true;
+  const btns=[...$('opts').querySelectorAll('.opt')];btns.forEach(x=>x.disabled=true);if(btn)btn.classList.add('picked');
+  $('eAns').textContent=t?'✓ 已送出':'時間到，下一題';
+  try{await api('answer2',{pid:me.pid,n:cur.n,text:t})}catch(e){}
+  setTimeout(()=>{sending=false;cur=null;loadNext()},t?350:700)}
 function startTick(){
   if(tick)return;
   tick=setInterval(()=>{
-    if(!S||S.status!=='open'||S.myAnswer){clearInterval(tick);tick=null;return}
+    if(!S||(S.status!=='open'&&S.status!=='running')||S.myAnswer){clearInterval(tick);tick=null;return}
     const now=sNow();
     if(now<S.startAt){$('rT').textContent=Math.ceil((S.startAt-now)/1000);return}
     if(lastView==='vReady'){render();return}
+    if(S.status==='running'){clearInterval(tick);tick=null;return}
     if(!S.limit){$('oT').textContent='搶答！';$('oBar').style.width='100%';return}
     const left=S.startAt+S.limit*1000-now;
     $('oT').textContent=Math.max(0,Math.ceil(left/1000));$('oT').classList.toggle('low',left<5000);
@@ -196,6 +243,15 @@ $('fJoin').addEventListener('submit',async e=>{
   else $('eJoin').textContent=r.error==='not-eligible'?'這支號碼不在第二階段名單（可能已經中過獎了）':'加入失敗，請再試一次';
 });
 
+$('opts').addEventListener('click',async e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  if(S&&S.status==='running'){submitSelf(b.dataset.l,b);return}
+  const btns=[...$('opts').querySelectorAll('.opt')];btns.forEach(x=>x.disabled=true);b.classList.add('picked');$('eAns').textContent='送出中…';
+  const r=await api('answer',{pid:me.pid,q:S.q,text:b.dataset.l});
+  if(r.ok){S.myAnswer={t:b.dataset.l,ms:r.ms};render()}
+  else{$('eAns').textContent={already:'這題已經送出過了',late:'超過時間了',closed:'這題已經截止','too-early':'還沒開始喔'}[r.error]||'送出失敗，再點一次';
+    if(!['already','late','closed'].includes(r.error)){btns.forEach(x=>x.disabled=false);b.classList.remove('picked')}poll()}
+});
 $('fAns').addEventListener('submit',async e=>{
   e.preventDefault();const text=$('ans').value.trim();
   if(!text){$('eAns').textContent='請先輸入答案';return}
