@@ -126,6 +126,8 @@ td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
 .go.pulse{animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 6px 0 #9a4a00,0 0 0 14px rgba(255,201,60,.25)}}
 .hb::after{content:"主持";display:inline-block;margin-inline-start:10px;padding:2px 7px;border-radius:6px;background:#2a0207;color:var(--gold);font:700 12px/1.4 "Noto Sans TC",sans-serif;vertical-align:middle;letter-spacing:.05em}
+.gouwumsg{font-size:20px;font-weight:900;color:#7dffa0;margin:10px 0}
+.ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:var(--mute);opacity:.6;z-index:5}
 .hosttag{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;font-size:13px;color:var(--mute);background:rgba(40,0,6,.6);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 @media(max-width:760px){.hosttag{display:none}}
 #final .ord{color:var(--gold);font-weight:900;white-space:nowrap}
@@ -150,6 +152,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </style>
 </head>
 <body>
+<div class="ver">版本 12/07</div>
 <div class="hosttag">主持人畫面　標「主持」的按鈕只有主持人按</div>
 <button id="bBgm" class="bgm hb" aria-pressed="true">背景音樂 開</button>
 <h1 id="title">第二階段・手機搶答</h1>
@@ -183,7 +186,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <div>
         <label>題目 <span class="small" id="bankCnt"></span></label>
         <ol class="bank" id="bankList"></ol>
-        <div class="row"><button id="bEditBank">編輯題目</button></div>
+        <div class="row"><button id="bEditBank">編輯題目</button><button id="bGouwu" class="hb">放入狗屋 10 題</button></div>
+        <p id="gouwuMsg" class="gouwumsg" hidden></p>
         <input id="nq" type="hidden">
         <label for="limit">每題作答秒數（大家都答完就提早結束）</label>
         <input id="limit" type="number" min="5" max="300" value="20">
@@ -342,6 +346,7 @@ const go=s=>{SECTIONS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0);if(typeof bgmD
 const sec=ms=>(ms/1000).toFixed(2)+' 秒';
 const CFG_KEY='weiya-quiz-host';
 const SAMPLE_PRIZES=['現金 6,000 元','Apple AirPods','全聯禮券 3,000 元','Starbucks 隨行卡 2,000 元','電影票 4 張','保溫杯組','迷你電風扇','按摩枕','零食大禮包','精美筆記本'].join('\n');
+const GOUWU={"s":"yfeRG0fh6GBqeXjs+Ln2Ew==","i":"/pRXiq7WjXSCbvhC","d":"ul6i0Bx9aZY6elPQmemYjYnKfV37yOmNk6zcVyYKdjjCyta0ymZqb3RnYBvOTPdG35gCrypDVoq1xsaCfcSd6SLwHDaRLj92J2hG1T1i/S5cxYwVtWnbg/Q83TiU9EeW7BVcduqxLZB4vKraDg0CvkqK7TvQD2egGy7K9NCttVUIxx2EsIeCNABxXcCWhYFIZr6REYghRyY1DZAQF1KQw7AYMEY97zvNy1exVzZc7RZQ/ZzTPjhKUBcKjDAug1j4tDYeYH/aF9uUWpOlNE1m62TE/pOOPSb908vxLOoJpYRBJVaIGC9iZT7dTFGvOktt4SVGaZ8zS1VsyxL94wjmiISvh4zAr8GLXKZpJD7YGTTEDGhe+EAM2v9N7Ae5GYAflAe7fd3gwicacdjifsXb/tupsJO8sSk4+V+WxmMHC2Jj5SVJCgQUxB1E697at4Azbqm7tIew1kMhaxFog2EMu3iD5oO1HaXbiK3yPeFcDjh5qLGaj+BrbHixUbaUWkB0abLmXBY6kM3fOMz5eKnlXKUZmHFhgIoKDu1wEq6z1XTf6w/zg/pYjX442RBH+uuc7bJ6+0z1u3zGLcworw95GCdp4lA0n5fViOevrjmTD83zXXmodTo0FvoLDWohVkfXHLJc2G4BoMk6qZ/VIisVIfTWAScVOirHAyMX4v2mfDzkrWOO1+noJ4t6KVCQcnu4lNJXOlNWTFS8zVoxqzxPLrEnE6E8W1uwnqINAbFDcHJ5imxCmpKi6Fpc5Awsy00ge6dpCVqQRZGJVwfM/o+0XzWIwFFzjua4mNYSnfDMoiHI52WtSn1dOdnwoBWWoA1ErDXrADytxdTot1JMPddNIKfugjM8MwSvW34VP3o9LguD5aGhKeelYDHtulmVURXRzveBMaHbTggZVfYaOtbRrDWkWWsWzjaFjKnJKuutUZ1gN/Qjn87OOGXtRlI2mx1MUUxD6ucHTg/1gxm2fPD0EepcmSFx6BoQa7yMZKzcTuhoa7v6UlNuFyL96Djf4sIwaWaETaEWei51WGtv3IoUbB4RR3L1UJKL8JwQBxRhFRQVoU/Ed0/+nijlKBPPKlsGDduUFrHstnTaWACnux+JcXr0H5gMTM+AHufgUyR+yCTIxepi1qaGfFFB51qEQiCePFNQBPpCxIbOnp22vg/UL8Mni27uouju"};
 const DEFAULT_BANK=[
   {q:'台灣最高的山是哪一座？',o:['玉山','雪山','合歡山'],c:0},
   {q:'台北 101 地上有幾層樓？',o:['88 層','101 層','110 層'],c:1},
@@ -781,7 +786,18 @@ $('bResume').addEventListener('click',async()=>{
     else startFinal();
   }catch(e){$('eSetup').textContent=e.message}});
 /* ---------- 儲存：自動存在這台裝置，並用 PIN 備份到雲端（題目、秒數、名單） ---------- */
-const cloudData=()=>({bank:C.bank,limit:C.limit,eligible:C.eligible});
+const cloudData=()=>({bank:C.bank,limit:C.limit,eligible:C.eligible,gouwu:C.gouwu||0});
+const b64u=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+async function gouwuBank(pin){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(GOUWU.s),iterations:300000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(GOUWU.i)},key,b64u(GOUWU.d))))}
+async function ensureGouwu(force){
+  if(!force&&C.gouwu)return;
+  try{const b=normBank(await gouwuBank(C.pin));if(b.length!==10)throw new Error('題目不完整');
+    C.bank=b;C.gouwu=1;saveC();drawBank();if(!$('bankEd').hidden)drawBankRows();
+    $('gouwuMsg').textContent='✓ 狗屋 10 題已放進來，並存到雲端';$('gouwuMsg').hidden=false}
+  catch(e){if(force){$('gouwuMsg').textContent='放不進去，請確認 PIN 是 6 位數主持人 PIN';$('gouwuMsg').hidden=false}}}
+$('bGouwu').addEventListener('click',()=>ensureGouwu(true));
 let lastKey=JSON.stringify(cloudData()),cloudT=null;
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const smsg=t=>{$('smsg').textContent=t};
@@ -806,10 +822,10 @@ let armL=false;$('bLoad').addEventListener('click',()=>{if(!armL){armL=true;$('b
   armL=false;$('bLoad').textContent='從雲端載入';cloudLoad(true)});
 
 async function gate(){
-  try{await api('host/check');go('sSetup');tryResume();await cloudLoad(false);autoImport()}
+  try{await api('host/check');go('sSetup');tryResume();await cloudLoad(false);await ensureGouwu(false);autoImport()}
   catch(e){go('sGate');if(C.pin&&e.message==='PIN 不對')$('eGate').textContent='PIN 不對，請重新輸入'}}
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();C.pin=$('gatePin').value.trim();$('pin').value=C.pin;saveC();$('eGate').textContent='確認中…';
-  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();await cloudLoad(false);autoImport()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
+  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();await cloudLoad(false);await ensureGouwu(false);autoImport()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
 gate();
 }
 </script>
