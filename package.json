@@ -1,0 +1,9 @@
+{
+  "name": "gouwu-weiya-2026",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/functions": "^5.0.0"
+  }
+}

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8c0b1c">
+<title>第二階段搶答</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 主持人 iPad：一次只顯示一個步驟（設定→等人加入→出題→對答案→排名→頒獎），大字給台下看 */
+:root{color-scheme:dark;--bg:#8c0b1c;--bg2:#5e0612;--panel:rgba(50,0,8,.5);--gold:#ffc93c;--gold2:#ff9f1c;--ink:#fff6e3;--mute:#ffd9c2;--line:rgba(255,201,60,.35)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% 10%,#c4142f,var(--bg) 55%,var(--bg2)) fixed var(--bg2);color:var(--ink);font:17px/1.55 "Noto Sans TC",system-ui,sans-serif;min-height:100svh;
+  padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) max(20px,env(safe-area-inset-bottom))}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;padding:0 18px;font-weight:700;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go{border:0;color:#7a0010;background:linear-gradient(#fff3a0,var(--gold) 40%,var(--gold2));box-shadow:0 6px 0 #9a4a00;font-size:clamp(22px,3vw,32px);font-weight:900;min-height:72px;padding:0 44px;border-radius:999px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #9a4a00}
+input,textarea{width:100%;border-radius:12px;border:2px solid var(--line);background:#2a0207;padding:10px 12px;font-size:17px}
+input{min-height:48px}
+[hidden]{display:none!important}
+h1{margin:0;text-align:center;font-weight:900;color:var(--gold);font-size:clamp(28px,4.4vw,48px);line-height:1.1;text-shadow:0 3px 0 #7a0010}
+.sub{margin:4px 0 0;text-align:center;color:var(--mute)}
+section{max-width:1240px;margin:clamp(14px,2.5vh,30px) auto 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,28px)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.center{text-align:center}
+.huge{font:clamp(80px,16vh,180px)/1 Bungee,sans-serif;color:#fff;text-shadow:0 6px 0 #5e0612}
+.huge.low{color:var(--gold)}
+.qn{font:clamp(36px,6vh,64px)/1 Bungee,sans-serif;color:var(--gold)}
+.qtext{font-size:clamp(24px,4vh,40px);font-weight:900;margin:10px 0}
+.qshow{font-size:clamp(40px,min(6.4vw,9vh),104px);font-weight:900;line-height:1.15;margin:6px 0 10px;text-wrap:balance;text-shadow:0 4px 0 #5e0612}
+#qLive .huge{font-size:clamp(52px,9vh,110px)}
+#qLive .qn{font-size:clamp(26px,4vh,40px)}
+.meter{height:16px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin:16px 0}
+.meter i{display:block;height:100%;background:var(--gold);width:0;transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chips span{padding:6px 12px;border-radius:999px;background:rgba(255,201,60,.16);font:15px/1.3 Bungee,sans-serif;letter-spacing:.02em}
+.qr{display:inline-block;background:#fff;padding:14px;border-radius:18px;line-height:0}
+.qr img,.qr canvas{width:clamp(200px,32vh,320px)!important;height:auto!important}
+.url{font:clamp(18px,2.4vw,26px)/1.3 Bungee,sans-serif;color:var(--gold);word-break:break-all;margin:14px 0 0}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
+th{font-size:14px;color:var(--mute);font-weight:700}
+td.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
+.grp td{vertical-align:middle}
+.grp input[type=checkbox]{width:28px;height:28px;min-height:0;accent-color:#ffc93c}
+.grp tr.on{background:rgba(255,201,60,.14)}
+.rankcard{text-align:center;padding:clamp(20px,5vh,60px) 20px;border-radius:28px;background:linear-gradient(#d0142f,#8c0b1c);border:4px solid var(--gold);box-shadow:0 0 0 10px rgba(255,201,60,.2),0 30px 80px rgba(0,0,0,.5);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.rankcard .r{font:clamp(60px,14vh,150px)/1 Bungee,sans-serif;color:var(--gold);text-shadow:0 6px 0 #5e0612}
+.rankcard .p{font:clamp(34px,7vh,72px)/1.1 Bungee,sans-serif;margin:14px 0 6px}
+.rankcard .s{font-size:clamp(18px,2.6vh,26px);color:var(--mute)}
+.rankcard .gift{font-size:clamp(26px,4.5vh,46px);font-weight:900;margin-top:16px}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.bank{margin:0 0 10px;padding-inline-start:1.6em;max-height:260px;overflow:auto;font-size:15px}
+.bank li{padding:3px 0}.bank b{color:var(--gold);font-weight:700}
+.brow{display:grid;grid-template-columns:2em minmax(0,2.4fr) minmax(0,1fr) 48px;gap:8px;align-items:center}
+.brow .no{font-weight:900;color:var(--gold);text-align:center}.brow button{padding:0}
+@media(max-width:600px){.brow{grid-template-columns:1.6em minmax(0,1fr) 48px}.brow .a{grid-column:2}}
+.rankcard .nm{font-size:clamp(30px,5.5vh,56px);font-weight:900;margin:2px 0 8px}
+.callcard{padding:clamp(24px,6vh,70px) 20px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.ctip{margin:0;font-size:clamp(22px,3.4vh,34px);color:var(--mute)}
+.calln{font:clamp(48px,10vh,110px)/1 Bungee,"Noto Sans TC",sans-serif;color:var(--gold);text-shadow:0 6px 0 #5e0612;margin:10px 0}
+.callwho{font-size:clamp(56px,13vh,150px);font-weight:900;line-height:1.05;color:#fff;text-shadow:0 6px 0 #5e0612}
+.callph{font:clamp(26px,4.4vh,46px)/1.2 Bungee,sans-serif;color:var(--mute);margin-top:10px}
+.cnext{margin:22px 0 0;font-size:clamp(18px,2.6vh,26px);color:var(--mute)}
+.ftip{font-size:clamp(18px,2.6vh,24px);font-weight:900;color:var(--gold)}
+#final tr.pick{cursor:pointer}
+#final tr.pick:hover,#final tr.pick:focus-visible{background:rgba(255,201,60,.14);outline:none}
+#final td{font-size:clamp(17px,2.4vh,22px);padding:12px 8px}
+#final td.nm{font-weight:900;font-size:clamp(20px,2.9vh,28px)}
+#final tr.top td:first-child{color:var(--gold);font-weight:900}
+#final tr.done{opacity:.55}
+#final .st{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--gold);color:#7a0010;font-weight:900;font-size:.85em}
+#final tr.done .st{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.callov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 45%,rgba(255,201,60,.3),rgba(40,0,6,.93) 62%)}
+.callov .callcard{width:min(980px,100%);text-align:center;background:linear-gradient(#d0142f,#8c0b1c);border:4px solid var(--gold);border-radius:28px;box-shadow:0 0 0 10px rgba(255,201,60,.22),0 30px 80px rgba(0,0,0,.6)}
+.picker{text-align:center;margin-bottom:10px}
+.picker .who{font:clamp(30px,5vh,52px)/1.15 Bungee,"Noto Sans TC",sans-serif;color:#fff}
+.picker .who b{font-family:"Noto Sans TC",sans-serif;font-weight:900;color:var(--gold)}
+.picker .tip{font-size:clamp(18px,2.6vh,26px);color:var(--mute);margin-top:4px}
+.balloons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);max-width:1100px;margin:0 auto}
+.bl{position:relative;border:0;background:none;padding:0;min-height:0;aspect-ratio:3/4.6;cursor:pointer;animation:bob 3s ease-in-out infinite}
+.bl:nth-child(2n){animation-delay:-1.2s}.bl:nth-child(3n){animation-delay:-2.1s}
+.bl svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.bl .num{position:absolute;left:0;right:0;top:30%;text-align:center;font:clamp(24px,4.4vh,46px)/1 Bungee,sans-serif;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.bl:disabled{cursor:default;animation:none}
+.bl.popped,.bl.popped:disabled{opacity:1;display:grid;place-items:center;aspect-ratio:3/4.6;border-radius:18px;background:linear-gradient(#fff3c4,#ffc93c);border:3px solid #fff3a0;box-shadow:0 8px 18px rgba(0,0,0,.3);animation:popin .45s ease-out}
+.bl.popped .prize{font-size:clamp(15px,2.3vh,23px);font-weight:900;color:#7a0010;padding:8px;line-height:1.3}
+.picker .got{font-size:clamp(40px,8vh,84px);font-weight:900;color:var(--gold);line-height:1.1;text-shadow:0 5px 0 #5e0612;animation:popin .5s ease-out}
+.bl.popped .by{display:block;font-size:clamp(12px,1.6vh,15px);color:#8c3a00;font-weight:700;margin-top:6px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes popin{0%{transform:scale(1.4);opacity:0}100%{transform:none;opacity:1}}
+@media(max-width:700px){.balloons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bgm{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:40;min-height:40px;font-size:14px;background:rgba(40,0,6,.6)}
+.ready{margin:22px 0 0;font-size:clamp(34px,6.5vh,64px);font-weight:900;color:var(--gold);text-shadow:0 5px 0 #5e0612;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.go.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 6px 0 #9a4a00,0 0 0 14px rgba(255,201,60,.25)}}
+.hb::after{content:"主持";display:inline-block;margin-inline-start:10px;padding:2px 7px;border-radius:6px;background:#2a0207;color:var(--gold);font:700 12px/1.4 "Noto Sans TC",sans-serif;vertical-align:middle;letter-spacing:.05em}
+.hosttag{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;font-size:13px;color:var(--mute);background:rgba(40,0,6,.6);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+@media(max-width:760px){.hosttag{display:none}}
+#final .ord{color:var(--gold);font-weight:900;white-space:nowrap}
+#final tr.done .ord{color:var(--mute);font-weight:500}
+.callbtn{min-height:42px;padding:0 14px;margin-inline-start:10px;border-color:var(--gold);font-size:16px;white-space:nowrap}
+.ansc{padding:clamp(24px,5vh,56px) 24px}
+.alabel{margin:18px 0 0;font-size:clamp(18px,2.6vh,26px);color:var(--mute)}
+.aans{margin:4px 0 0;font-size:clamp(56px,12vh,140px);font-weight:900;line-height:1.05;color:var(--gold);text-shadow:0 6px 0 #5e0612;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.err{color:#ffe08a;min-height:1.4em;margin:8px 0 0}
+.small{font-size:14px;color:var(--mute)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hosttag">主持人畫面　標「主持」的按鈕只有主持人按</div>
+<button id="bBgm" class="bgm hb" aria-pressed="true">背景音樂 開</button>
+<h1 id="title">第二階段・手機搶答</h1>
+<p class="sub" id="subline">未中獎的人用手機作答，答對最多、速度最快的先拿獎</p>
+
+<!-- 0 主持人門禁 -->
+<section id="sGate" class="center">
+  <div class="card">
+    <p class="qtext" style="margin-top:0">主持人專用畫面</p>
+    <p class="sub" id="gateMsg">輸入主持人 PIN 才能操作。參加搶答的人請用手機掃大螢幕上的 QR 碼。</p>
+    <form id="gateForm" class="row" style="justify-content:center;margin-top:16px"><input id="gatePin" type="password" inputmode="numeric" autocomplete="off" style="max-width:220px" placeholder="主持人 PIN" aria-label="主持人 PIN"><button class="go hb" id="bGate" style="min-height:56px;font-size:22px">進入</button></form>
+    <p class="err" id="eGate"></p>
+  </div>
+</section>
+
+<!-- 1 設定 -->
+<section id="sSetup" hidden>
+  <div class="card">
+    <div class="cols">
+      <div>
+        <input id="pin" type="hidden">
+        <label for="eligible">第二階段名單（未中獎的人，電話後面空一格可以加名字）</label>
+        <textarea id="eligible" rows="9" placeholder="一行一支電話"></textarea>
+        <div class="row" style="margin-top:8px"><button id="bReal">輸入真的電話</button><button id="bImport">從第一階段匯入未中獎名單</button><span class="small" id="eligCnt"></span></div>
+        <p class="hint" id="phoneNote">預先放的是 15 支範例電話和名字，正式用之前按「輸入真的電話」換掉。名字只在第二階段頒獎時顯示。</p>
+        <p class="hint">電話和名字都不會上傳：只上傳加密雜湊確認作答的人在名單裡，名字只存在這台 iPad。</p>
+      </div>
+      <div>
+        <label>題目 <span class="small" id="bankCnt"></span></label>
+        <ol class="bank" id="bankList"></ol>
+        <div class="row"><button id="bEditBank">編輯題目</button></div>
+        <input id="nq" type="hidden">
+        <label for="limit">每題作答秒數</label>
+        <input id="limit" type="number" min="5" max="300" value="20">
+        <label>獎品</label>
+        <p class="hint" style="margin:0">獎品在現場的 10 顆實體氣球裡，系統不用知道是什麼。搶答結束後，依名次叫號，前 10 名輪流上台選氣球、自己戳破。</p>
+      </div>
+    </div>
+    <div id="bankEd" hidden style="margin-top:22px;border-top:2px solid var(--line);padding-top:18px">
+      <h2 style="color:var(--gold);margin:0">編輯題目</h2>
+      <p class="hint">改了就自動存在這台 iPad。答案可以用 / 分隔多種寫法，例如：玉山 / 玉山主峰。</p>
+      <div id="bankRows" style="display:grid;gap:10px;margin-top:12px"></div>
+      <div class="row" style="margin-top:14px"><button id="bAddQ">＋ 加一題</button><button id="bResetBank">恢復預設題目</button><button id="bDoneBank" style="border-color:var(--gold)">完成</button></div>
+    </div>
+    <div class="row" style="justify-content:center;margin-top:22px"><button class="go" id="bCreate">建立第二階段</button></div>
+    <p class="err center" id="eSetup"></p>
+    <p class="center small" id="resumeBox" hidden><button id="bResume">接續進行中的搶答</button></p>
+  </div>
+</section>
+
+<!-- 2 等人加入 -->
+<section id="sLobby" hidden class="center">
+  <div class="card">
+    <p class="qtext" style="margin-top:0">用手機相機掃描加入</p>
+    <div class="qr" id="qr"></div>
+    <p class="url" id="url"></p>
+    <p class="qtext"><span id="joinN">0</span> / <span id="eligN">0</span> 人已加入</p>
+    <div class="chips" id="chips"></div>
+    <p class="ready" id="readyMsg" hidden>全部到齊！可以開始第 1 題了</p>
+    <div class="row" style="justify-content:center;margin-top:24px"><button class="go hb" id="bFirst" disabled>開始第 1 題</button></div>
+    <p class="small" id="waitAll" style="margin-top:10px">全部的人加入後才能開始，大家同步作答比較公平</p>
+    <p style="margin-top:6px"><button id="bForce" class="hb" style="min-height:40px;font-size:14px;border-color:rgba(255,201,60,.25)">有人缺席，強制開始</button></p>
+  </div>
+</section>
+
+<!-- 3 出題 -->
+<section id="sQ" hidden class="center">
+  <div class="card">
+    <div class="qn" id="qN"></div>
+    <div id="qPrep">
+      <label for="qText" style="text-align:start">題目（已從題庫帶入，可以現場修改；會顯示在大家手機上）</label>
+      <textarea id="qText" rows="2" placeholder="例：狗屋今年最常被點的便當是哪一家？"></textarea>
+      <div class="row" style="justify-content:center;margin-top:18px;gap:18px">
+        <span>作答秒數 <input id="qLimit" type="number" min="5" max="300" style="width:6em;display:inline-block"></span>
+        <button class="go hb" id="bOpen">開始作答</button>
+      </div>
+    </div>
+    <div id="qLive" hidden>
+      <p class="qshow" id="qShow"></p>
+      <div class="huge" id="qT"></div>
+      <div class="meter"><i id="qMeter"></i></div>
+      <p class="qtext">已作答 <span id="ansN">0</span> / <span id="joinN2">0</span></p>
+      <button id="bClose" class="hb">提早截止</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 對答案 -->
+<section id="sReview" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><div class="qn" id="rN"></div><span class="small">勾選算答對的答案</span></div>
+    <label for="key">正確答案（可以用 / 分隔多個寫法，例如：台北101 / 101）</label>
+    <input id="key" autocomplete="off">
+    <table class="grp" style="margin-top:14px"><thead><tr><th style="width:44px">對</th><th>大家的答案</th><th class="n">人數</th><th class="n">最快</th></tr></thead><tbody id="groups"></tbody></table>
+    <p class="small" id="noAns"></p>
+    <div class="row" style="justify-content:center;margin-top:20px"><button class="go hb" id="bScore">確認計分</button></div>
+  </div>
+</section>
+
+<!-- 5 本題結果 + 目前排名 -->
+<section id="sRound" hidden>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="qn" id="sN"></div><p class="qtext" id="sKey" style="margin:0"></p></div>
+    <p class="qtext" id="sFast" style="font-size:clamp(20px,3vh,30px)"></p>
+    <h2 style="color:var(--gold);margin:18px 0 6px">目前排名（前 10）</h2>
+    <table><thead><tr><th>名次</th><th>電話</th><th class="n">答對</th><th class="n">答對總用時</th></tr></thead><tbody id="board"></tbody></table>
+    <div class="row" style="justify-content:center;margin-top:22px"><button class="go hb" id="bNext">下一題</button></div>
+  </div>
+</section>
+
+<!-- 5.5 公布答案：一題一個畫面 -->
+<section id="sAns" hidden class="center">
+  <div class="card ansc">
+    <div class="qn" id="aN"></div>
+    <p class="qshow" id="aQ"></p>
+    <div id="aBox" hidden>
+      <p class="alabel">答案</p>
+      <p class="aans" id="aA"></p>
+      <p class="small" id="aAlt"></p>
+      <p class="qtext" id="aStat" style="margin-bottom:0"></p>
+    </div>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:22px;gap:14px"><button id="aPrev" class="hb">上一題</button><button class="go hb" id="aShow">公布答案</button><button class="go hb" id="aNext" hidden>下一題</button></div>
+</section>
+
+<!-- 6 頒獎 -->
+<section id="sFinal" hidden>
+  <div id="reveal" hidden></div><button id="bReveal" hidden></button>
+  <div class="card" id="finalTable" hidden>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="color:var(--gold);margin:0;font-size:clamp(26px,4vh,40px)">最終排名</h2><span class="ftip">主持人按「叫上台」，請他上台選氣球</span></div>
+    <p class="small">排名規則：答對題數多的在前；題數一樣，比答對題目的作答總時間，越快越前面。前 10 名依序選氣球。</p>
+    <table><thead><tr><th>名次</th><th>名字</th><th>電話</th><th class="n">答對</th><th class="n">總用時</th><th>選氣球順序</th></tr></thead><tbody id="final"></tbody></table>
+    <div class="row" style="margin-top:16px"><button id="bCopy" class="hb">複製結果</button><button id="bNewGame" class="hb">結束並清除這場</button></div>
+  </div>
+</section>
+
+<!-- 叫人上台的大卡片 -->
+<div class="callov" id="callOv" hidden role="dialog" aria-modal="true">
+  <div class="card callcard" id="callCard">
+    <div class="calln" id="ovN"></div>
+    <div class="callwho" id="ovWho"></div>
+    <div class="callph" id="ovPh"></div>
+    <p class="ctip" id="ovTip" style="margin-top:18px"></p>
+    <div class="row" style="justify-content:center;margin-top:24px"><button class="go hb" id="ovClose">回到名單</button></div>
+  </div>
+</div>
+<!-- 7 叫號選氣球（實體氣球） -->
+<section id="sBalloon" hidden class="center">
+  <div class="card callcard">
+    <p class="ctip" id="callTip">請上台選一顆氣球</p>
+    <div class="calln" id="callN"></div>
+    <div class="callwho" id="callWho"></div>
+    <div class="callph" id="callPh"></div>
+    <p class="cnext" id="callNext"></p>
+  </div>
+  <div class="row" style="justify-content:center;margin-top:22px;gap:14px"><button id="bPrevCall">上一位</button><button class="go" id="bNextCall">下一位</button><button id="bBackRank">回到排名表</button></div>
+</section>
+
+<canvas id="fx"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SECTIONS=['sGate','sSetup','sLobby','sQ','sReview','sRound','sAns','sFinal','sBalloon'];
+const go=s=>{SECTIONS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0);if(typeof bgmDuck==='function'){if(s==='sFinal'||s==='sBalloon')bgmStop(true);else bgmDuck(s==='sQ'?.25:s==='sAns'?.45:1)}};
+const sec=ms=>(ms/1000).toFixed(2)+' 秒';
+const CFG_KEY='weiya-quiz-host';
+const SAMPLE_PRIZES=['現金 6,000 元','Apple AirPods','全聯禮券 3,000 元','Starbucks 隨行卡 2,000 元','電影票 4 張','保溫杯組','迷你電風扇','按摩枕','零食大禮包','精美筆記本'].join('\n');
+const DEFAULT_BANK=[
+  {q:'台灣最高的山是哪一座？',a:'玉山 / 玉山主峰'},
+  {q:'台北 101 地上有幾層樓？',a:'101'},
+  {q:'一年之中有幾個月有 31 天？',a:'7 / 七'},
+  {q:'尾牙通常是農曆幾月十六日？',a:'12 / 十二 / 十二月 / 12月'},
+  {q:'2026 年是什麼生肖年？',a:'馬 / 馬年'},
+  {q:'珍珠奶茶的珍珠主要是用什麼粉做的？',a:'樹薯粉 / 樹薯 / 木薯粉 / 木薯'},
+  {q:'台灣現在有幾個直轄市？',a:'6 / 六'},
+  {q:'一打是幾個？',a:'12 / 十二'},
+  {q:'彩虹通常說有幾種顏色？',a:'7 / 七'},
+  {q:'「狗屋」的英文怎麼說？',a:'doghouse / dog house / kennel'}];
+const SAMPLE_PHONES=['0912-345-678 王小明','0921-556-302 林雅婷','0933-108-447 陳志豪','0958-772-019 張家瑜','0910-224-365 黃冠廷','0987-631-250 吳佩珊','0919-480-736 李承翰','0928-905-114 蔡宜蓁','0936-217-883 許文傑','0972-358-601 鄭雅文','0915-643-920 謝宗翰','0955-019-478 劉怡君','0939-726-145 楊俊宏','0918-302-596 洪欣怡','0963-841-207 郭子軒'].join('\n');
+let C={pin:'',title:'',limit:20,total:10,prizes:SAMPLE_PRIZES,eligible:SAMPLE_PHONES,bank:DEFAULT_BANK};
+try{C={...C,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
+if(!String(C.eligible||'').trim()||C.eligible===SAMPLE_PHONES.replace(/ \S+/g,''))C.eligible=SAMPLE_PHONES;
+if(!C.limitV2){C.limit=20;C.limitV2=1}
+const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}};
+
+/* ---------- 音效（與第一階段同一套） ---------- */
+const S={vol:2};
+/* ---------- 音效（誇張版）：鼓聲、升調、重擊、鑼鈸、號角、喇叭、鞭炮、歡呼 ---------- */
+const VOLS=[0,.5,1],VLBL=['音效 關','音效 正常','音效 爆炸'];
+let ac=null,master=null,nbuf=null,loud=null,BUS=null;
+function A(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-12;comp.knee.value=6;comp.ratio.value=10;comp.attack.value=.003;comp.release.value=.2;
+    master=ac.createGain();master.connect(comp);comp.connect(ac.destination);
+    /* 開獎專用的大聲通道：推高音量再用 tanh 軟削波，聲音飽滿但不會數位爆音 */
+    const sh=ac.createWaveShaper(),cv=new Float32Array(2048);for(let i=0;i<2048;i++){const x=i/1023.5-1;cv[i]=Math.tanh(2.4*x)/Math.tanh(2.4)}
+    sh.curve=cv;sh.oversample='4x';loud=ac.createGain();const post=ac.createGain();post.gain.value=.98;loud.connect(sh);sh.connect(post);post.connect(ac.destination);
+    nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }catch(e){ac=null}}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+  if(master){master.gain.value=VOLS[S.vol]||0;loud.gain.value=(VOLS[S.vol]||0)*2.6}
+  return S.vol&&ac?ac:null}
+function env(g,t,v,a,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function tone(f,d,{type='square',v=.2,when=0,a=.005,to=null,lp=null,det=0}={}){
+  const c=A();if(!c)return;const t=c.currentTime+when,o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);o.detune.value=det;
+  let n=o;if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}
+  env(g,t,v,a,d);n.connect(g);g.connect(BUS||master);o.start(t);o.stop(t+a+d+.05)}
+function noise(d,{f=1000,q=1,type='bandpass',v=.3,when=0,a=.003}={}){
+  const c=A();if(!c)return;const t=c.currentTime+when,s=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();
+  s.buffer=nbuf;s.loop=true;fl.type=type;fl.frequency.value=f;fl.Q.value=q;env(g,t,v,a,d);
+  s.connect(fl);fl.connect(g);g.connect(BUS||master);s.start(t,Math.random());s.stop(t+a+d+.05)}
+function drum(p){noise(.06,{f:160+p*120,q:1.2,v:.25+p*.55});if(p>.6)noise(.03,{f:3000,q:.8,v:.15*p})}
+function riserStart(){const c=A();if(!c)return null;const base=[110,111.3,55],fl=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;
+  fl.type='lowpass';fl.frequency.value=400;fl.Q.value=4;g.gain.value=.0001;fl.connect(g);g.connect(master);
+  const os=base.map((f,i)=>{const o=c.createOscillator();o.type=i<2?'sawtooth':'square';o.frequency.value=f;o.connect(fl);o.start(t);return o});
+  return{os,fl,g,base}}
+function riserSet(r,p){if(!r)return;const t=ac.currentTime;r.os.forEach((o,i)=>o.frequency.setTargetAtTime(r.base[i]*8**p,t,.08));r.fl.frequency.setTargetAtTime(400*12**p,t,.08);r.g.gain.setTargetAtTime(.03+.17*p**1.4,t,.08)}
+function riserStop(r){if(!r)return;const t=ac.currentTime;r.g.gain.setTargetAtTime(.0001,t,.03);r.os.forEach(o=>{try{o.stop(t+.3)}catch(e){}})}
+const clk=()=>noise(.02,{f:4200,q:2,v:.55});
+function land(last){
+  tone(last?160:220,last?.7:.22,{type:'sine',v:last?.95:.6,to:last?35:60});
+  noise(.08,{f:last?900:2500,q:1,v:.5});
+  if(last)noise(1.2,{f:220,q:.6,type:'lowpass',v:.7})}
+function crash(when=0){noise(2.8,{f:6000,type:'highpass',q:.5,v:.8,when,a:.002})}
+function horn(when=0){[[0,.16],[.22,.16],[.44,.9]].forEach(([w,d])=>{[0,9,-7].forEach(det=>tone(466,d,{type:'sawtooth',v:.2,when:when+w,a:.02,lp:2600,det}));tone(233,d,{type:'sawtooth',v:.16,when:when+w,a:.02,lp:1500})})}
+function brass(notes,when=0){notes.forEach(([f,w,d])=>[0,-10,10].forEach(det=>tone(f,d||.16,{type:'sawtooth',v:.16,when:when+w,a:.02,lp:3200,det})))}
+function firecrackers(sec,when=0){let t=when;while(t<when+sec){const big=Math.random()<.12;noise(big?.18:.035,{f:big?600:1500+Math.random()*3000,q:big?.7:1.5,v:big?1:.6+Math.random()*.4,when:t});t+=.02+Math.random()*.07}}
+function cheer(when=0){[700,1100,1600,2300].forEach((f,i)=>noise(3.6,{f,q:.9,v:.3,when:when+i*.05,a:.35}))}
+function celebrate(big){
+  if(!A())return;BUS=loud;
+  try{
+    crash(0);crash(.03);tone(70,1.3,{type:'sine',v:1,to:28});noise(1.5,{f:180,type:'lowpass',v:.9});
+    brass([[523,0],[659,.13],[784,.26],[1047,.39,.5],[784,.62],[1047,.75,1.5]],.05);
+    brass([[131,.8,1.5],[262,.8,1.5],[330,.8,1.5],[392,.8,1.5]]);
+    cheer(.3);firecrackers(big?6:4.2,.8);horn(2.1);crash(2.1);horn(3.4);
+    if(big){crash(3.6);brass([[784,0],[988,.13],[1175,.26],[1568,.39,1.8]],3.7);firecrackers(3.5,5);horn(6)}
+  }finally{BUS=null}}
+
+
+/* ---------- 背景音樂：和第一階段抽獎同一套聲音——滾動鼓聲＋低音心跳，每 16 秒左右一聲號角和鑼鈸 ---------- */
+const STEP=.09;
+let bgmBus=null,bgmOn=false,bgmT=null,bgmNext=0,bgmStep=0;
+if(C.bgm===undefined)C.bgm=true;
+function bgmNode(){const c=A();if(!c)return null;if(!bgmBus){bgmBus=c.createGain();bgmBus.gain.value=.9;bgmBus.connect(master)}return c}
+function bgmSchedule(){
+  const c=bgmNode();if(!c)return;
+  while(bgmNext<c.currentTime+.15){
+    const when=bgmNext-c.currentTime,i=bgmStep,prev=BUS;BUS=bgmBus;
+    try{
+      const accent=i%6===0,wave=.5+.5*Math.sin(i/40);                       // 鼓聲一陣強一陣弱
+      noise(.06,{f:160+wave*120,q:1.2,v:(accent?.55:.28)*(.6+.4*wave),when});   // 滾動鼓（同抽獎）
+      if(accent&&wave>.6)noise(.03,{f:3000,q:.8,v:.12,when});
+      if(i%6===0)tone(55+wave*25,.14,{type:'sine',v:.45,to:40,when});          // 低音心跳
+      if(i%180===0&&i>0){horn(when);noise(2.2,{f:6000,type:'highpass',q:.5,v:.25,when})}   // 號角＋鈸
+    }finally{BUS=prev}
+    bgmNext+=STEP;bgmStep++}}
+function cheerful(big){
+  if(!A())return;const prev=BUS;BUS=loud;
+  try{
+    brass([[523,0],[659,.12],[784,.24],[1047,.36,.45],[784,.6],[1047,.72,1]]);
+    brass([[262,.72,1],[330,.72,1],[392,.72,1]]);
+    firecrackers(big?3.2:2,.5);horn(1.7);
+    if(big){brass([[784,0],[988,.12],[1175,.24],[1568,.36,1.2]],2.6);firecrackers(2,3.4)}
+  }finally{BUS=prev}}
+function bgmStart(){if(!C.bgm||bgmOn||onFinal())return;const c=bgmNode();if(!c)return;bgmOn=true;bgmNext=c.currentTime+.1;bgmStep=0;bgmT=setInterval(bgmSchedule,30);drawBgm()}
+function bgmStop(){bgmOn=false;clearInterval(bgmT);drawBgm()}
+const onFinal=()=>!$('sFinal').hidden||!$('sBalloon').hidden;
+function bgmDuck(v){if(bgmBus&&ac)bgmBus.gain.setTargetAtTime(.9*v,ac.currentTime,.25)}
+function drawBgm(){const b=$('bBgm');if(b){b.textContent=C.bgm?'背景音樂 開':'背景音樂 關';b.setAttribute('aria-pressed',C.bgm)}}
+
+/* ---------- 彩帶 ---------- */
+const cv=$('fx'),cx=cv.getContext('2d');let parts=[],running=false;
+function fit(){const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}fit();addEventListener('resize',fit);
+const COLS=['#ffc93c','#ff9f1c','#fff6e3','#ff3b55','#ffe27a','#e8172f'];
+function confetti(n){if(RM)n=Math.min(n,40);const W=innerWidth,H=innerHeight;for(let k=0;k<n;k++){const sd=k%3,x=sd===0?0:sd===1?W:Math.random()*W,y=sd===2?-20:H*.85,ang=sd===0?-Math.PI/3:sd===1?-2*Math.PI/3:Math.PI/2,sp=sd===2?2+Math.random()*3:9+Math.random()*9,a=ang+(Math.random()-.5)*.9;
+  parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:6+Math.random()*8,h:4+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:COLS[k%6],env:Math.random()<.12,life:0})}
+  if(!running){running=true;requestAnimationFrame(fx)}}
+function fx(){const W=innerWidth,H=innerHeight;cx.clearRect(0,0,W,H);parts=parts.filter(p=>p.y<H+40&&p.life<600);
+  parts.forEach(p=>{p.life++;p.vy+=.18;p.vx*=.985;p.vy*=.985;p.x+=p.vx+Math.sin(p.life/12);p.y+=p.vy;p.r+=p.vr;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);
+    if(p.env){cx.fillStyle='#e8172f';cx.fillRect(-8,-11,16,22);cx.fillStyle='#ffc93c';cx.fillRect(-8,-11,16,5)}else{cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.life/8))+1)}cx.restore()});
+  if(parts.length)requestAnimationFrame(fx);else{running=false;cx.clearRect(0,0,W,H)}}
+
+/* ---------- API ---------- */
+async function api(path,body){
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',cache:'no-store',headers:{'content-type':'application/json','x-host-pin':C.pin},body:body?JSON.stringify(body):undefined});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401)throw new Error('PIN 不對');
+  if(!r.ok)throw new Error(j.error||('HTTP '+r.status));
+  return j}
+let M=null,players=[],offset=0;
+async function refreshMeta(){const t0=Date.now();const r=await api('host/meta');offset=r.now-(t0+Date.now())/2;M=r.meta;return M}
+async function refreshPlayers(){players=(await api('host/players')).players;return players}
+const sNow=()=>Date.now()+offset;
+
+/* ---------- 電話處理（同第一階段） ---------- */
+function norm(raw){let d=String(raw).replace(/\D/g,'');if(d.startsWith('886'))d='0'+d.slice(3);return d}
+function parsePhones(text){const seen=new Set();text.split(/\n|,|;|，|；|、/).forEach(l=>{const m=l.match(/\+?[\d][\d\s\-().]{6,}\d/);if(!m)return;const d=norm(m[0]);if(/^\d{8,12}$/.test(d))seen.add(d)});return[...seen]}
+function parseEntries(text){const seen=new Map();text.split(/\n|;|；/).forEach(l=>{const m=l.match(/\+?[\d][\d\s\-().]{6,}\d/);if(!m)return;const d=norm(m[0]);if(!/^\d{8,12}$/.test(d)||seen.has(d))return;
+  seen.set(d,{d,name:l.replace(m[0],'').replace(/^[\s,，、:：\-]+|[\s,，、:：\-]+$/g,'').slice(0,20)})});return[...seen.values()]}
+let NAMES={};
+async function buildNames(){NAMES={};if(!M)return;for(const e of parseEntries(C.eligible))NAMES[await sha(M.salt+'|'+e.d)]=e.name}
+const who=r=>r.mask+(NAMES[r.pid]?'　'+NAMES[r.pid]:'');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+
+/* ---------- 1 設定 ---------- */
+function drawBank(){
+  const B=C.bank.filter(x=>x.q.trim()||x.a.trim());C.total=Math.max(1,B.length);
+  $('bankCnt').textContent=`共 ${B.length} 題`+(JSON.stringify(C.bank)===JSON.stringify(DEFAULT_BANK)?'（範例題目，請改成你的）':'');
+  $('bankList').innerHTML=B.map(x=>`<li>${esc(x.q)}　<b>${esc(x.a)}</b></li>`).join('')||'<li>還沒有題目</li>'}
+function drawBankRows(){
+  $('bankRows').innerHTML=C.bank.map((x,i)=>`<div class="brow" data-i="${i}"><span class="no">${i+1}</span><input data-k="q" value="${esc(x.q)}" placeholder="題目" aria-label="第 ${i+1} 題題目"><input class="a" data-k="a" value="${esc(x.a)}" placeholder="正確答案" aria-label="第 ${i+1} 題答案"><button data-del aria-label="刪除這題">✕</button></div>`).join('')}
+$('bEditBank').addEventListener('click',()=>{drawBankRows();$('bankEd').hidden=false;$('bankEd').scrollIntoView({behavior:RM?'auto':'smooth'})});
+$('bDoneBank').addEventListener('click',()=>{$('bankEd').hidden=true;drawBank()});
+$('bankRows').addEventListener('input',e=>{const r=e.target.closest('.brow');if(!r)return;C.bank=C.bank.map(x=>({...x}));C.bank[+r.dataset.i][e.target.dataset.k]=e.target.value;saveC();drawBank()});
+$('bankRows').addEventListener('click',e=>{if(!e.target.closest('[data-del]'))return;C.bank=C.bank.filter((_,i)=>i!==+e.target.closest('.brow').dataset.i);saveC();drawBankRows();drawBank()});
+$('bAddQ').addEventListener('click',()=>{C.bank=[...C.bank,{q:'',a:''}];saveC();drawBankRows();drawBank();const ins=$('bankRows').querySelectorAll('input[data-k=q]');ins[ins.length-1]?.focus()});
+let armB=false;$('bResetBank').addEventListener('click',()=>{if(!armB){armB=true;$('bResetBank').textContent='再按一次確認恢復';setTimeout(()=>{armB=false;$('bResetBank').textContent='恢復預設題目'},3000);return}
+  C.bank=DEFAULT_BANK.map(x=>({...x}));saveC();drawBankRows();drawBank();armB=false;$('bResetBank').textContent='恢復預設題目'});
+const bankQ=n=>C.bank.filter(x=>x.q.trim()||x.a.trim())[n-1]||{q:'',a:''};
+drawBank();
+$('pin').value=C.pin;$('limit').value=C.limit;$('eligible').value=C.eligible;
+const updCnt=()=>{$('eligCnt').textContent=`${parsePhones($('eligible').value).length} 支有效電話`;$('phoneNote').hidden=$('eligible').value!==SAMPLE_PHONES};
+updCnt();
+['pin','limit','eligible'].forEach(id=>$(id).addEventListener('input',()=>{C.pin=$('pin').value.trim();C.limit=+$('limit').value||20;C.eligible=$('eligible').value;saveC();updCnt()}));
+$('bReal').addEventListener('click',()=>{
+  if($('eligible').value===SAMPLE_PHONES){$('eligible').value='';C.eligible='';saveC();updCnt()}
+  $('eligible').placeholder='一行一個人：電話 空格 名字，例如 0912345678 王小明';$('eligible').focus();$('eligible').scrollIntoView({block:'center',behavior:RM?'auto':'smooth'})});
+$('bImport').addEventListener('click',()=>{
+  try{const L=JSON.parse(localStorage.getItem('weiya-phone-lottery-v1')||'null');
+    if(!L){$('eSetup').textContent='這台裝置上找不到第一階段的抽獎紀錄，請直接貼上名單';return}
+    const won=new Set((L.results||[]).map(r=>r.ph));
+    const rest=parseEntries(L.phones||'').filter(e=>!won.has(e.d));
+    $('eligible').value=rest.map(e=>e.name?e.d+' '+e.name:e.d).join('\n');C.eligible=$('eligible').value;C.title=L.title||'';saveC();updCnt();
+    $('eSetup').textContent=`已匯入 ${rest.length} 人（排除第一階段 ${won.size} 位得獎者）`;
+  }catch(e){$('eSetup').textContent='匯入失敗，請直接貼上名單'}});
+$('bCreate').addEventListener('click',async()=>{
+  const phones=parsePhones($('eligible').value);
+  if(!C.pin){$('eSetup').textContent='請先輸入主持人 PIN';return}
+  if(!phones.length){$('eSetup').textContent='名單是空的';return}
+  $('bCreate').disabled=true;$('eSetup').textContent='建立中…';A();
+  try{
+    const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const eligible=await Promise.all(phones.map(p=>sha(salt+'|'+p)));
+    const r=await api('host/create',{eligible,salt,total:C.total,title:(C.title?C.title+'・':'')+'第二階段搶答'});
+    M=r.meta;await buildNames();$('eSetup').textContent='';bgmStart();enterLobby();
+  }catch(e){$('eSetup').textContent='建立失敗：'+e.message}
+  $('bCreate').disabled=false});
+
+/* ---------- 2 等人加入 ---------- */
+let lobbyT=null;
+function enterLobby(){
+  go('sLobby');$('title').textContent=M.title;
+  const url=location.origin+'/play.html';$('url').textContent=url.replace(/^https?:\/\//,'');
+  $('qr').innerHTML='';if(window.QRCode)new QRCode($('qr'),{text:url,width:320,height:320,correctLevel:QRCode.CorrectLevel.M});else $('qr').textContent=url;
+  $('eligN').textContent=M.eligible.length;
+  let allIn=false;$('readyMsg').hidden=true;$('bFirst').classList.remove('pulse');$('bFirst').disabled=true;$('waitAll').hidden=false;
+  const tick=async()=>{try{await refreshPlayers();$('joinN').textContent=players.length;$('chips').innerHTML=players.map(p=>`<span>${esc(p.mask)}</span>`).join('');
+    if(!allIn&&M.eligible.length&&players.length>=M.eligible.length){allIn=true;$('readyMsg').hidden=false;$('bFirst').disabled=false;$('waitAll').hidden=true;$('bFirst').classList.add('pulse');A();bgmDuck(.3);setTimeout(()=>bgmDuck(1),3000);horn(0);noise(2.2,{f:6000,type:'highpass',q:.5,v:.6});confetti(220)}
+  }catch(e){}};
+  tick();clearInterval(lobbyT);lobbyT=setInterval(tick,2000)}
+$('bFirst').addEventListener('click',()=>{clearInterval(lobbyT);$('bFirst').classList.remove('pulse');prepQ(1)});
+let armF=false;$('bForce').addEventListener('click',()=>{
+  if(!armF){armF=true;$('bForce').textContent=`還有 ${M.eligible.length-players.length} 人沒加入，再按一次確定開始`;setTimeout(()=>{armF=false;$('bForce').textContent='有人缺席，強制開始'},4000);return}
+  armF=false;$('bForce').textContent='有人缺席，強制開始';$('bFirst').disabled=false;$('bFirst').click()});
+
+/* ---------- 3 出題 ---------- */
+let liveT=null,qNo=1,closing=false;
+function prepQ(n){qNo=n;go('sQ');$('qN').textContent=`第 ${n} / ${M.total} 題`;$('qPrep').hidden=false;$('qLive').hidden=true;$('qText').value=bankQ(n).q;$('qLimit').value=C.limit;$('bOpen').disabled=false}
+$('bOpen').addEventListener('click',async()=>{
+  $('bOpen').disabled=true;A();
+  try{const t0=Date.now();const r=await api('host/open',{q:qNo,qText:$('qText').value,limit:+$('qLimit').value||C.limit});offset=r.now-(t0+Date.now())/2;M=r.meta;startLive()}
+  catch(e){alertBox(e.message);$('bOpen').disabled=false}});
+function startLive(){
+  $('qPrep').hidden=true;$('qLive').hidden=false;$('qShow').textContent=M.qText||'';$('qShow').hidden=!M.qText;closing=false;
+  let lastSec=null,lastPoll=0;
+  clearInterval(liveT);liveT=setInterval(async()=>{
+    const now=sNow();
+    if(now<M.startAt){const s=Math.ceil((M.startAt-now)/1000);$('qT').textContent=s;$('qT').classList.add('low');if(s!==lastSec){lastSec=s;tone(880,.12,{type:'square',v:.2})}$('qMeter').style.width='100%';return}
+    const left=M.limit?M.startAt+M.limit*1000-now:0,s=Math.max(0,Math.ceil(left/1000));
+    $('qT').textContent=M.limit?s:'搶答！';$('qT').classList.toggle('low',left<5000);$('qMeter').style.width=M.limit?Math.max(0,left/(M.limit*1000)*100)+'%':'100%';
+    if(M.limit&&s!==lastSec){lastSec=s;if(s<=5&&s>0)tone(s<=3?1320:990,.1,{type:'square',v:.2});else drum(.3)}
+    if(Date.now()-lastPoll>1200){lastPoll=Date.now();try{const a=await api('host/answers?q='+qNo);$('ansN').textContent=a.answers.length;$('joinN2').textContent=a.joined;if(a.joined&&a.answers.length>=a.joined&&!closing)closeQ()}catch(e){}}
+    if(M.limit&&left<-1500&&!closing)closeQ();
+  },100)}
+async function closeQ(){
+  if(closing)return;closing=true;clearInterval(liveT);
+  tone(180,.6,{type:'sawtooth',v:.5,lp:900});tone(120,.6,{type:'sawtooth',v:.4,lp:600});
+  try{const r=await api('host/close',{});M=r.meta}catch(e){}
+  review()}
+$('bClose').addEventListener('click',closeQ);
+
+/* ---------- 4 對答案 ---------- */
+let answers=[],groups=[];
+const normAns=s=>String(s).normalize('NFKC').toLowerCase().replace(/[\s.,，。!！?？、~～'"「」『』()（）\-_:：;；]/g,'');
+async function review(){
+  go('sReview');$('rN').textContent=`第 ${qNo} 題`;$('key').value=bankQ(qNo).a;
+  const a=await api('host/answers?q='+qNo);answers=a.answers;
+  const map=new Map();answers.forEach(x=>{const k=normAns(x.t)||x.t;if(!map.has(k))map.set(k,{k,text:x.t,list:[],on:false});map.get(k).list.push(x)});
+  groups=[...map.values()].sort((a,b)=>b.list.length-a.list.length);
+  $('noAns').textContent=answers.length?`共 ${answers.length} 人作答，相同答案已自動合併（忽略空白、標點、全半形、大小寫）`:'這題沒有人作答';
+  applyKey();setTimeout(()=>$('key').focus(),60)}
+function drawGroups(){
+  $('groups').innerHTML=groups.map((g,i)=>`<tr class="${g.on?'on':''}"><td><input type="checkbox" data-i="${i}" ${g.on?'checked':''} aria-label="算答對"></td><td>${esc(g.text)}</td><td class="n">${g.list.length}</td><td class="n">${sec(Math.min(...g.list.map(x=>x.ms)))}</td></tr>`).join('')}
+function applyKey(){const keys=$('key').value.split('/').map(normAns).filter(Boolean);groups.forEach(g=>g.on=keys.includes(g.k));drawGroups()}
+$('key').addEventListener('input',applyKey);
+$('groups').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;groups[i].on=e.target.checked;drawGroups()});
+$('bScore').addEventListener('click',async()=>{
+  $('bScore').disabled=true;
+  const correct=groups.filter(g=>g.on).flatMap(g=>g.list.map(x=>x.pid));
+  try{const r=await api('host/score',{q:qNo,correct,key:$('key').value.trim()});M=r.meta;await refreshPlayers();showRound()}
+  catch(e){alertBox(e.message)}
+  $('bScore').disabled=false});
+
+/* ---------- 排名 ---------- */
+function ranking(){
+  const rows=players.map(p=>{let c=0,t=0;Object.values(M.scores||{}).forEach(s=>{if(s[p.pid]!==undefined){c++;t+=s[p.pid]}});return{...p,c,t}});
+  rows.sort((a,b)=>b.c-a.c||a.t-b.t||a.at-b.at);return rows}
+const prizeList=()=>C.prizes.split('\n').map(s=>s.trim()).filter(Boolean);
+
+/* ---------- 5 本題結果 ---------- */
+function showRound(){
+  go('sRound');const q=M.q;$('sN').textContent=`第 ${q} 題結果`;$('sKey').textContent=M.keys[q]?`答案：${M.keys[q]}`:'';
+  const right=Object.entries(M.scores[q]||{}).sort((a,b)=>a[1]-b[1]);const mk=Object.fromEntries(players.map(p=>[p.pid,p.mask]));
+  $('sFast').textContent=right.length?`${right.length} 人答對，最快：${right.slice(0,3).map(([pid,ms])=>`${mk[pid]||'?'}（${sec(ms)}）`).join('、')}`:'這題沒有人答對！';
+  if(right.length){tone(1047,.15,{type:'triangle',v:.3});tone(1319,.3,{type:'triangle',v:.3,when:.12})}else tone(200,.5,{type:'sawtooth',v:.3,lp:800});
+  $('board').innerHTML=ranking().slice(0,10).map((r,i)=>`<tr><td>${i+1}</td><td class="ph">${esc(r.mask)}</td><td class="n">${r.c}</td><td class="n">${r.c?sec(r.t):'—'}</td></tr>`).join('')||'<tr><td colspan="4">還沒有人加入</td></tr>';
+  $('bNext').textContent=q>=M.total?'公布最終排名':'下一題'}
+$('bNext').addEventListener('click',async()=>{
+  if(M.q>=M.total){try{const r=await api('host/finish',{});M=r.meta}catch(e){}startAnswers()}else prepQ(M.q+1)});
+
+/* ---------- 公布答案：一題一個畫面，主持人按「公布答案」才揭曉 ---------- */
+let aIdx=1;
+async function startAnswers(){try{await refreshPlayers()}catch(e){}aIdx=1;go('sAns');showAns(1,false)}
+function showAns(i,open){
+  aIdx=i;const total=M.total||10,key=(M.keys&&M.keys[i])||bankQ(i).a||'',alts=key.split('/').map(s=>s.trim()).filter(Boolean);
+  $('aN').textContent=`第 ${i} / ${total} 題`;$('aQ').textContent=bankQ(i).q||'（題目）';
+  $('aA').textContent=alts[0]||'—';$('aAlt').textContent=alts.length>1?`也算對：${alts.slice(1).join('、')}`:'';
+  const right=Object.keys((M.scores||{})[i]||{}).length;$('aStat').textContent=`${right} 人答對（共 ${players.length} 人）`;
+  $('aBox').hidden=!open;$('aShow').hidden=open;$('aNext').hidden=!open;$('aPrev').disabled=i<=1;
+  $('aNext').textContent=i>=total?'公布最終排名':'下一題'}
+$('aShow').addEventListener('click',()=>{showAns(aIdx,true);A();brass([[784,0],[988,.12],[1175,.24,.5]]);confetti(90)});
+$('aNext').addEventListener('click',()=>{if(aIdx>=(M.total||10))startFinal();else showAns(aIdx+1,false)});
+$('aPrev').addEventListener('click',()=>{if(aIdx>1)showAns(aIdx-1,true)});
+
+/* ---------- 6 頒獎：從第 10 名往第 1 名揭曉 ---------- */
+let order=[],revealIdx=0;
+async function startFinal(){
+  await refreshPlayers();await buildNames();go('sFinal');$('reveal').innerHTML='';$('finalTable').hidden=true;
+  order=ranking();called=new Set();showFinalTable();cheerful(false);confetti(160)}
+$('bReveal').addEventListener('click',()=>{
+  if(revealIdx<0)return;$('bReveal').disabled=true;A();
+  const i=revealIdx,r=order[i];
+  $('reveal').innerHTML='<div class="rankcard"><div class="r">第 '+(i+1)+' 名</div><div class="p">？？？</div><div class="s">鼓聲……</div></div>';
+  let k=0;const roll=setInterval(()=>{drum(Math.min(1,k/20));k++},90);
+  setTimeout(()=>{clearInterval(roll);
+    $('reveal').innerHTML=`<div class="rankcard"><div class="r">第 ${i+1} 名</div><div class="p">${esc(r.mask)}</div>${NAMES[r.pid]?`<div class="nm">${esc(NAMES[r.pid])}</div>`:''}<div class="s">答對 ${r.c} 題・總用時 ${r.c?sec(r.t):'—'}</div><div class="gift">第 ${i+1} 個選氣球</div></div>`;
+    celebrate(i===0);confetti(i===0?420:200);
+    revealIdx--;$('bReveal').disabled=false;
+    if(revealIdx<0){$('bReveal').hidden=true;showFinalTable()}else $('bReveal').textContent=`揭曉第 ${revealIdx+1} 名`;
+  },RM?300:2600)});
+let called=new Set();
+function showFinalTable(){
+  $('finalTable').hidden=false;
+  $('final').innerHTML=order.map((r,i)=>{const top=i<BALLOONS,done=called.has(i);
+    return`<tr class="${top?'top':''} ${done?'done':''}"><td>${i+1}</td><td class="nm">${esc(NAMES[r.pid]||'')}</td><td class="ph">${esc(r.mask)}</td><td class="n">${r.c}</td><td class="n">${r.c?sec(r.t):'—'}</td><td>${top?`<span class="ord">${done?'已上台':`第 ${i+1} 個選`}</span><button class="callbtn hb" data-i="${i}" aria-label="請第 ${i+1} 名上台">${done?'再叫一次':'叫上台'}</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6">沒有參加者</td></tr>'}
+function callUp(i){
+  const r=order[i];if(!r)return;called.add(i);
+  $('ovN').textContent=`第 ${i+1} 名`;$('ovWho').textContent=NAMES[r.pid]||r.mask;$('ovPh').textContent=NAMES[r.pid]?r.mask:'';
+  $('ovTip').textContent=`答對 ${r.c} 題・${r.c?sec(r.t):'—'}　請上台選一顆氣球！`;
+  $('callOv').hidden=false;const c=$('callCard');c.style.animation='none';void c.offsetWidth;c.style.animation='';
+  cheerful(i===0);confetti(i===0?420:220);showFinalTable();$('ovClose').focus()}
+$('final').addEventListener('click',e=>{const b=e.target.closest('.callbtn');if(b)callUp(+b.dataset.i)});
+$('ovClose').addEventListener('click',()=>{$('callOv').hidden=true});
+$('callOv').addEventListener('click',e=>{if(e.target.id==='callOv')$('callOv').hidden=true});
+$('bCopy').addEventListener('click',async()=>{
+  const txt='第二階段搶答結果\n'+order.map((r,i)=>`${i+1}. ${r.mask}${NAMES[r.pid]?' '+NAMES[r.pid]:''}　答對 ${r.c} 題　${r.c?sec(r.t):'—'}${i<BALLOONS?`　第 ${i+1} 個選氣球`:''}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('bCopy').textContent='已複製'}catch(e){$('bCopy').textContent='無法複製'}setTimeout(()=>$('bCopy').textContent='複製結果',2000)});
+let armed=false;
+$('bNewGame').addEventListener('click',async()=>{
+  if(!armed){armed=true;$('bNewGame').textContent='再按一次確認清除';setTimeout(()=>{armed=false;$('bNewGame').textContent='結束並清除這場'},3000);return}
+  try{await api('host/reset',{})}catch(e){}M=null;go('sSetup')});
+
+/* ---------- 7 叫號：前 10 名依名次上台選實體氣球 ---------- */
+const BALLOONS=10;
+let callIdx=0;
+function drawCall(){
+  const n=Math.min(order.length,BALLOONS);
+  $('bPrevCall').disabled=callIdx<=0;
+  if(callIdx>=n){$('callTip').textContent='氣球都選完了';$('callN').textContent='恭喜！';$('callWho').textContent='戳氣球囉';$('callPh').textContent='';$('callNext').textContent=`${n} 位得獎者，新年快樂`;$('bNextCall').hidden=true;return}
+  const r=order[callIdx],nx=order[callIdx+1];
+  $('bNextCall').hidden=false;$('bNextCall').textContent=callIdx+1>=n?'選完了':'下一位';
+  $('callTip').textContent='請上台選一顆氣球';$('callN').textContent=`第 ${callIdx+1} 位`;
+  $('callWho').textContent=NAMES[r.pid]||r.mask;$('callPh').textContent=NAMES[r.pid]?r.mask:'';
+  $('callNext').textContent=nx&&callIdx+1<n?`下一位準備：${NAMES[nx.pid]||nx.mask}`:'';
+  const card=document.querySelector('.callcard');card.style.animation='none';void card.offsetWidth;card.style.animation=''}
+function startCall(){callIdx=0;go('sBalloon');drawCall();A();brass([[523,0],[659,.12],[784,.24,.6]]);confetti(120)}
+$('bNextCall').addEventListener('click',()=>{callIdx++;drawCall();const n=Math.min(order.length,BALLOONS);if(callIdx>=n){celebrate(true);confetti(420)}else{brass([[523,0],[659,.12],[784,.24,.6]]);confetti(120)}});
+$('bPrevCall').addEventListener('click',()=>{if(callIdx>0){callIdx--;drawCall()}});
+$('bBackRank').addEventListener('click',()=>{go('sFinal');$('bReveal').hidden=true;showFinalTable()});
+
+
+$('bBgm').addEventListener('click',()=>{C.bgm=!C.bgm;saveC();if(C.bgm){A();bgmStart()}else bgmStop();drawBgm()});
+drawBgm();
+
+function alertBox(msg){const p=document.createElement('p');p.className='err center';p.textContent=msg;document.querySelector('section:not([hidden]) .card')?.appendChild(p);setTimeout(()=>p.remove(),4000)}
+
+/* ---------- 重新整理後接續 ---------- */
+async function tryResume(){
+  if(!C.pin)return;
+  try{await refreshMeta();if(M&&M.status!=='done')$('resumeBox').hidden=false}catch(e){}}
+$('bResume').addEventListener('click',async()=>{
+  try{A();bgmStart();await refreshMeta();await refreshPlayers();await buildNames();$('title').textContent=M.title;qNo=M.q||1;
+    if(M.status==='lobby')enterLobby();
+    else if(M.status==='open'){go('sQ');$('qN').textContent=`第 ${qNo} / ${M.total} 題`;startLive()}
+    else if(M.status==='closed')review();
+    else if(M.status==='scored')showRound();
+    else startFinal();
+  }catch(e){$('eSetup').textContent=e.message}});
+async function gate(){
+  try{await api('host/check');go('sSetup');tryResume()}
+  catch(e){go('sGate');if(C.pin&&e.message==='PIN 不對')$('eGate').textContent='PIN 不對，請重新輸入'}}
+$('gateForm').addEventListener('submit',async e=>{e.preventDefault();C.pin=$('gatePin').value.trim();$('pin').value=C.pin;saveC();$('eGate').textContent='確認中…';
+  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
+gate();
+}
+</script>
+</body>
+</html>

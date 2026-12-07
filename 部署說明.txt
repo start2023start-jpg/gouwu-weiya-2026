@@ -1,0 +1,61 @@
+狗屋2026今生最後一次尾牙　網站部署說明
+==========================================
+
+裡面有三個網頁：
+  /             第一階段：電話抽獎（拉霸機）
+  /stage2.html  第二階段：手機搶答・主持人畫面（iPad 接電視）
+  /play.html    第二階段：大家手機作答（主持畫面上的 QR 碼會連到這裡）
+
+注意：不能用 Netlify 的「拖放上傳」
+------------------------------------
+第二階段的搶答需要後端程式（netlify/functions/api.mts）。
+Netlify 的拖放上傳只會放靜態網頁，不會部署後端，
+搶答會無法加入、無法作答。請用下面兩種方法之一。
+
+主持人 PIN 已經設定在 Netlify 專案 gouwu-weiya-2026 的環境變數 HOST_PIN
+（就是對話裡給你的那組 6 位數）。部署到這個專案就不用再設。
+如果你另外建立新的 Netlify 專案，要到
+  Project configuration → Environment variables
+新增 HOST_PIN，值填你想要的 6 位數，再重新部署一次。
+
+
+方法一：用 GitHub（全部在瀏覽器完成，不用打指令）
+------------------------------------------------
+1. 解壓縮這個 zip。
+2. 到 github.com 登入，按右上角「+」→「New repository」，
+   名字填 gouwu-weiya-2026，選 Private，按 Create repository。
+3. 在新的 repository 頁面按「uploading an existing file」，
+   把解壓縮後資料夾「裡面的所有東西」整批拖進去
+   （netlify.toml、package.json、public 資料夾、netlify 資料夾…），
+   按 Commit changes。
+   ※ 要拖「裡面的東西」，不是拖外層資料夾本身。
+4. 到 app.netlify.com 打開專案 gouwu-weiya-2026，
+   Project configuration → Build & deploy → Link repository，
+   選 GitHub → 選 gouwu-weiya-2026。
+   Build command 留空，Publish directory 填 public，Functions directory 填 netlify/functions。
+5. 按 Deploy，等狀態變成 Published（約 1–2 分鐘）。
+6. 打開 https://gouwu-weiya-2026.netlify.app 測試。
+之後要改網站，只要在 GitHub 上換檔案，Netlify 會自動重新部署。
+
+
+方法二：用 Netlify CLI（需要電腦有安裝 Node.js）
+----------------------------------------------
+1. 解壓縮，打開終端機（Mac：終端機；Windows：PowerShell），進入解壓縮後的資料夾。
+2. 依序執行：
+     npx netlify-cli login
+     npx netlify-cli link --id 5368b3fd-44b9-4ec5-81e2-a94e5b307ae0
+     npx netlify-cli deploy --build --prod
+3. 看到 Deployed to production 就完成了。
+
+
+部署完成後的檢查清單
+--------------------
+□ 打開 /stage2.html，輸入 PIN 能進入設定畫面
+□ 用自己手機掃 QR 碼，輸入名單上的電話能加入
+□ iPad 按開始作答，手機能看到題目、送出答案
+□ 第一階段 / 的名單換成真的電話和名字
+□ 第二階段按「從第一階段匯入未中獎名單」（同一台 iPad、同一個網址才匯入得到）
+□ 題目按「編輯題目」換成你的 10 題
+□ 現場 Wi-Fi 或手機網路要穩定；開場前請大家把手機鈴聲打開
+
+12 月底可以在 Netlify 刪除這個專案（Project configuration → Delete project）。
