@@ -128,6 +128,11 @@ td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
 .hb::after{content:"主持";display:inline-block;margin-inline-start:10px;padding:2px 7px;border-radius:6px;background:#2a0207;color:var(--gold);font:700 12px/1.4 "Noto Sans TC",sans-serif;vertical-align:middle;letter-spacing:.05em}
 .gouwumsg{font-size:20px;font-weight:900;color:#7dffa0;margin:10px 0}
 .ver{position:fixed;right:10px;bottom:6px;font-size:11px;color:var(--mute);opacity:.6;z-index:5}
+.readycard{max-width:760px;margin:6vh auto 0;padding:clamp(28px,5vh,56px) 28px}
+.rtitle{font-size:clamp(34px,5vw,56px);font-weight:900;color:var(--gold);margin:0 0 10px}
+.rinfo{font-size:clamp(20px,2.6vw,28px);font-weight:800;margin:0 0 30px}
+.hosttagin{font-size:14px;background:#7a0010;color:var(--gold);border-radius:8px;padding:3px 8px;vertical-align:middle}
+.hideans .ans{display:none}
 .hosttag{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));z-index:40;font-size:13px;color:var(--mute);background:rgba(40,0,6,.6);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
 @media(max-width:760px){.hosttag{display:none}}
 #final .ord{color:var(--gold);font-weight:900;white-space:nowrap}
@@ -152,7 +157,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </style>
 </head>
 <body>
-<div class="ver">版本 12/07</div>
+<div class="ver">版本 12/07-2</div>
 <div class="hosttag">主持人畫面　標「主持」的按鈕只有主持人按</div>
 <button id="bBgm" class="bgm hb" aria-pressed="true">背景音樂 開</button>
 <h1 id="title">第二階段・手機搶答</h1>
@@ -169,6 +174,16 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 </section>
 
 <!-- 1 設定 -->
+<section id="sReady" hidden class="center">
+  <div class="card readycard">
+    <p class="rtitle">準備開始搶答</p>
+    <p class="rinfo" id="rInfo"></p>
+    <button class="go" id="bGoStart">開始第二階段　<span class="hosttagin">主持</span></button>
+    <p class="err center" id="eReady"></p>
+    <div class="row" style="justify-content:center;margin-top:26px;gap:12px;flex-wrap:wrap"><button id="bReadyResume" class="hb" hidden>接續進行中的搶答</button><button id="bToSetup" class="hb">主持人設定（會看到答案，先別投影）</button></div>
+    <p style="margin-top:22px"><a href="/" style="color:var(--gold);font-weight:700;text-decoration:none">← 回第一階段電話抽獎</a></p>
+  </div>
+</section>
 <section id="sSetup" hidden>
   <div class="card">
     <p style="margin:0 0 6px"><a href="/" style="color:var(--gold);font-weight:700;text-decoration:none">← 回第一階段電話抽獎</a></p>
@@ -185,8 +200,8 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       </div>
       <div>
         <label>題目 <span class="small" id="bankCnt"></span></label>
-        <ol class="bank" id="bankList"></ol>
-        <div class="row"><button id="bEditBank">編輯題目</button><button id="bGouwu" class="hb">放入狗屋 10 題</button></div>
+        <ol class="bank hideans" id="bankList"></ol>
+        <div class="row"><button id="bShowAns" class="hb">顯示答案</button><button id="bEditBank">編輯題目</button><button id="bGouwu" class="hb">放入狗屋 10 題</button></div>
         <p id="gouwuMsg" class="gouwumsg" hidden></p>
         <input id="nq" type="hidden">
         <label for="limit">每題作答秒數（大家都答完就提早結束）</label>
@@ -203,7 +218,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <div class="row" style="margin-top:14px"><button id="bAddQ">＋ 加一題</button><button id="bResetBank">恢復預設題目</button><button id="bDoneBank" style="border-color:var(--gold)">完成</button></div>
     </div>
     <div class="savebar"><button id="bSave" class="savebtn">儲存</button><button id="bLoad">從雲端載入</button><span class="smsg" id="smsg">修改會自動儲存</span></div>
-    <div class="row" style="justify-content:center;margin-top:22px"><button class="go" id="bCreate">建立第二階段</button></div>
+    <div class="row" style="justify-content:center;margin-top:22px"><button id="bBackReady">← 回開始畫面</button><button class="go" id="bCreate">建立第二階段</button></div>
     <p class="err center" id="eSetup"></p>
     <p class="center small" id="resumeBox" hidden><button id="bResume">接續進行中的搶答</button></p>
   </div>
@@ -341,7 +356,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SECTIONS=['sGate','sSetup','sLobby','sQ','sRun','sReview','sRound','sAns','sFinal','sBalloon'];
+const SECTIONS=['sGate','sReady','sSetup','sLobby','sQ','sRun','sReview','sRound','sAns','sFinal','sBalloon'];
 const go=s=>{SECTIONS.forEach(x=>$(x).hidden=x!==s);scrollTo(0,0);if(typeof bgmDuck==='function'){if(s==='sFinal'||s==='sBalloon')bgmStop(true);else bgmDuck(s==='sQ'||s==='sRun'?.3:s==='sAns'?.45:1)}};
 const sec=ms=>(ms/1000).toFixed(2)+' 秒';
 const CFG_KEY='weiya-quiz-host';
@@ -495,7 +510,7 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 function drawBank(){
   const B=C.bank.filter(x=>x.q.trim());C.total=Math.max(1,B.length);
   $('bankCnt').textContent=`共 ${B.length} 題`+(JSON.stringify(C.bank)===JSON.stringify(normBank(DEFAULT_BANK))?'（範例題目，請改成你的）':'');
-  $('bankList').innerHTML=B.map(x=>`<li>${esc(x.q)}　<b>${LET[x.c]} ${esc(x.o[x.c])}</b></li>`).join('')||'<li>還沒有題目</li>'}
+  $('bankList').innerHTML=B.map(x=>`<li>${esc(x.q)}<b class="ans">　${LET[x.c]} ${esc(x.o[x.c])}</b></li>`).join('')||'<li>還沒有題目</li>'}
 function drawBankRows(){
   $('bankRows').innerHTML=C.bank.map((x,i)=>`<div class="bq" data-i="${i}"><div class="bqh"><span class="no">${i+1}</span><input data-k="q" value="${esc(x.q)}" placeholder="題目" aria-label="第 ${i+1} 題題目"><button data-del aria-label="刪除這題">✕</button></div>
     <div class="bqo">${[0,1,2].map(j=>`<div class="bo ${x.c===j?'on':''}"><input type="radio" name="c${i}" data-c="${j}" ${x.c===j?'checked':''} aria-label="選項 ${LET[j]} 是正確答案"><b>${LET[j]}</b><input data-o="${j}" value="${esc(x.o[j])}" placeholder="選項 ${LET[j]}" aria-label="第 ${i+1} 題選項 ${LET[j]}"></div>`).join('')}</div></div>`).join('')}
@@ -746,7 +761,7 @@ $('bCopy').addEventListener('click',async()=>{
 let armed=false;
 $('bNewGame').addEventListener('click',async()=>{
   if(!armed){armed=true;$('bNewGame').textContent='再按一次確認清除';setTimeout(()=>{armed=false;$('bNewGame').textContent='結束並清除這場'},3000);return}
-  try{await api('host/reset',{})}catch(e){}M=null;go('sSetup')});
+  try{await api('host/reset',{})}catch(e){}M=null;showReady()});
 
 /* ---------- 7 叫號：前 10 名依名次上台選實體氣球 ---------- */
 const BALLOONS=10;
@@ -775,7 +790,7 @@ function alertBox(msg){const p=document.createElement('p');p.className='err cent
 /* ---------- 重新整理後接續 ---------- */
 async function tryResume(){
   if(!C.pin)return;
-  try{await refreshMeta();if(M&&M.status!=='done')$('resumeBox').hidden=false}catch(e){}}
+  try{await refreshMeta();if(M&&M.status!=='done'){$('resumeBox').hidden=false;$('bReadyResume').hidden=false}}catch(e){}}
 $('bResume').addEventListener('click',async()=>{
   try{A();bgmStart();await refreshMeta();await refreshPlayers();await buildNames();$('title').textContent=M.title;qNo=M.q||1;
     if(M.status==='lobby')enterLobby();
@@ -798,6 +813,14 @@ async function ensureGouwu(force){
     $('gouwuMsg').textContent='✓ 狗屋 10 題已放進來，並存到雲端';$('gouwuMsg').hidden=false}
   catch(e){if(force){$('gouwuMsg').textContent='放不進去，請確認 PIN 是 6 位數主持人 PIN';$('gouwuMsg').hidden=false}}}
 $('bGouwu').addEventListener('click',()=>ensureGouwu(true));
+function showReady(){const n=parsePhones($('eligible').value).length,B=C.bank.filter(x=>x.q.trim()).length;
+  $('rInfo').textContent=`參加 ${n} 人 · ${B} 題 · 每題 ${C.limit||20} 秒`;$('eReady').textContent='';$('bankList').classList.add('hideans');$('bShowAns').textContent='顯示答案';go('sReady')}
+$('bToSetup').addEventListener('click',()=>go('sSetup'));
+$('bBackReady').addEventListener('click',()=>showReady());
+$('bReadyResume').addEventListener('click',()=>$('bResume').click());
+$('bShowAns').addEventListener('click',()=>{const h=$('bankList').classList.toggle('hideans');$('bShowAns').textContent=h?'顯示答案':'隱藏答案'});
+$('bGoStart').addEventListener('click',()=>{$('eSetup').textContent='';$('eReady').textContent='建立中…';$('bCreate').click();
+  const t=setInterval(()=>{if($('sReady').hidden){clearInterval(t);return}const e=$('eSetup').textContent;if(e&&e!=='建立中…'){$('eReady').textContent=e;clearInterval(t)}},300);setTimeout(()=>clearInterval(t),20000)});
 let lastKey=JSON.stringify(cloudData()),cloudT=null;
 const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const smsg=t=>{$('smsg').textContent=t};
@@ -822,10 +845,10 @@ let armL=false;$('bLoad').addEventListener('click',()=>{if(!armL){armL=true;$('b
   armL=false;$('bLoad').textContent='從雲端載入';cloudLoad(true)});
 
 async function gate(){
-  try{await api('host/check');go('sSetup');tryResume();await cloudLoad(false);await ensureGouwu(false);autoImport()}
+  try{await api('host/check');await cloudLoad(false);await ensureGouwu(false);autoImport();showReady();tryResume()}
   catch(e){go('sGate');if(C.pin&&e.message==='PIN 不對')$('eGate').textContent='PIN 不對，請重新輸入'}}
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();C.pin=$('gatePin').value.trim();$('pin').value=C.pin;saveC();$('eGate').textContent='確認中…';
-  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();await cloudLoad(false);await ensureGouwu(false);autoImport()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
+  try{await api('host/check');$('eGate').textContent='';await cloudLoad(false);await ensureGouwu(false);autoImport();showReady();tryResume()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
 gate();
 }
 </script>
