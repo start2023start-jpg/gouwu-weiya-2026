@@ -119,6 +119,9 @@ td.ph{font-family:Bungee,sans-serif;white-space:nowrap}
 .ansc{padding:clamp(24px,5vh,56px) 24px}
 .alabel{margin:18px 0 0;font-size:clamp(18px,2.6vh,26px);color:var(--mute)}
 .aans{margin:4px 0 0;font-size:clamp(56px,12vh,140px);font-weight:900;line-height:1.05;color:var(--gold);text-shadow:0 6px 0 #5e0612;animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.savebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px;padding:14px;border-radius:14px;background:rgba(255,201,60,.12);border:2px solid var(--gold)}
+.savebtn{background:var(--gold)!important;color:#7a0010;border-color:var(--gold)!important;font-size:18px;padding:0 26px}
+.smsg{font-size:15px;color:var(--mute);font-weight:700}
 .err{color:#ffe08a;min-height:1.4em;margin:8px 0 0}
 .small{font-size:14px;color:var(--mute)}
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
@@ -172,6 +175,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
       <div id="bankRows" style="display:grid;gap:10px;margin-top:12px"></div>
       <div class="row" style="margin-top:14px"><button id="bAddQ">＋ 加一題</button><button id="bResetBank">恢復預設題目</button><button id="bDoneBank" style="border-color:var(--gold)">完成</button></div>
     </div>
+    <div class="savebar"><button id="bSave" class="savebtn">儲存</button><button id="bLoad">從雲端載入</button><span class="smsg" id="smsg">修改會自動儲存</span></div>
     <div class="row" style="justify-content:center;margin-top:22px"><button class="go" id="bCreate">建立第二階段</button></div>
     <p class="err center" id="eSetup"></p>
     <p class="center small" id="resumeBox" hidden><button id="bResume">接續進行中的搶答</button></p>
@@ -314,7 +318,8 @@ let C={pin:'',title:'',limit:20,total:10,prizes:SAMPLE_PRIZES,eligible:SAMPLE_PH
 try{C={...C,...JSON.parse(localStorage.getItem(CFG_KEY)||'{}')}}catch(e){}
 if(!String(C.eligible||'').trim()||C.eligible===SAMPLE_PHONES.replace(/ \S+/g,''))C.eligible=SAMPLE_PHONES;
 if(!C.limitV2){C.limit=20;C.limitV2=1}
-const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}};
+if(!C.pin){try{C.pin=JSON.parse(localStorage.getItem('weiya-phone-lottery-v1')||'{}').pin||''}catch(e){}}
+const saveC=()=>{try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){};if(typeof queueCloud==='function')queueCloud()};
 
 /* ---------- 音效（與第一階段同一套） ---------- */
 const S={vol:2};
@@ -651,11 +656,36 @@ $('bResume').addEventListener('click',async()=>{
     else if(M.status==='scored')showRound();
     else startFinal();
   }catch(e){$('eSetup').textContent=e.message}});
+/* ---------- 儲存：自動存在這台裝置，並用 PIN 備份到雲端（題目、秒數、名單） ---------- */
+const cloudData=()=>({bank:C.bank,limit:C.limit,eligible:C.eligible});
+let lastKey=JSON.stringify(cloudData()),cloudT=null;
+const hhmm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const smsg=t=>{$('smsg').textContent=t};
+function queueCloud(){
+  const k=JSON.stringify(cloudData());if(k===lastKey)return;lastKey=k;C.editedAt=Date.now();
+  try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}
+  smsg(`✓ 已存在這台裝置 ${hhmm(C.editedAt)}，雲端備份中…`);clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSave(true),2000)}
+async function cloudSave(auto){
+  cloudT=null;
+  try{const r=await api('host/config',{section:'quiz',data:cloudData()});C.cloudAt=r.savedAt;try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}smsg(`✓ 已儲存（這台裝置＋雲端）${hhmm(r.savedAt)}`)}
+  catch(e){smsg(auto?`✓ 已存在這台裝置；雲端沒存到（${e.message}）`:`雲端儲存失敗：${e.message}`)}}
+async function cloudLoad(force){
+  try{const r=await api('host/config');const c=r.config&&r.config.quiz;
+    if(!c){if(force)smsg('雲端還沒有存過資料');else smsg(C.editedAt?`✓ 已存在這台裝置 ${hhmm(C.editedAt)}`:'修改會自動儲存');return}
+    if(!force&&(C.editedAt||0)>=c.savedAt){if(!cloudT)smsg(`✓ 已儲存 ${hhmm(C.editedAt)}`);return}
+    Object.assign(C,c.data);C.editedAt=c.savedAt;lastKey=JSON.stringify(cloudData());try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}
+    $('limit').value=C.limit;$('eligible').value=C.eligible;updCnt();drawBank();if(!$('bankEd').hidden)drawBankRows();
+    smsg(`✓ 已從雲端載入 ${hhmm(c.savedAt)} 的資料`)}
+  catch(e){if(force)smsg('載入失敗：'+e.message)}}
+$('bSave').addEventListener('click',async()=>{C.eligible=$('eligible').value;C.limit=+$('limit').value||20;try{localStorage.setItem(CFG_KEY,JSON.stringify(C))}catch(e){}lastKey=JSON.stringify(cloudData());await cloudSave(false)});
+let armL=false;$('bLoad').addEventListener('click',()=>{if(!armL){armL=true;$('bLoad').textContent='會蓋掉這台裝置的資料，再按一次';setTimeout(()=>{armL=false;$('bLoad').textContent='從雲端載入'},3500);return}
+  armL=false;$('bLoad').textContent='從雲端載入';cloudLoad(true)});
+
 async function gate(){
-  try{await api('host/check');go('sSetup');tryResume()}
+  try{await api('host/check');go('sSetup');tryResume();cloudLoad(false)}
   catch(e){go('sGate');if(C.pin&&e.message==='PIN 不對')$('eGate').textContent='PIN 不對，請重新輸入'}}
 $('gateForm').addEventListener('submit',async e=>{e.preventDefault();C.pin=$('gatePin').value.trim();$('pin').value=C.pin;saveC();$('eGate').textContent='確認中…';
-  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume()}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
+  try{await api('host/check');$('eGate').textContent='';go('sSetup');tryResume();cloudLoad(false)}catch(err){$('eGate').textContent=err.message==='PIN 不對'?'PIN 不對，請重新輸入':'無法連線，請再試一次'}});
 gate();
 }
 </script>

@@ -114,6 +114,21 @@ export default async (req: Request, _context: Context) => {
 
       if (action === "check") return json({ ok: true });
 
+      // 設定雲端備份：第一階段（名單、獎項）與第二階段（題目、秒數、名單）各存一個 key，只有主持人能讀寫
+      if (action === "config" && req.method === "GET") {
+        const [lottery, quiz] = await Promise.all([
+          st.get("config/lottery", { type: "json" }), st.get("config/quiz", { type: "json" }),
+        ]);
+        return json({ ok: true, config: { lottery, quiz } });
+      }
+      if (action === "config" && req.method === "POST") {
+        const section = body.section;
+        if (section !== "lottery" && section !== "quiz") return json({ error: "bad" }, 400);
+        if (JSON.stringify(body.data ?? {}).length > 300000) return json({ error: "too-big" }, 413);
+        await st.setJSON(`config/${section}`, { data: body.data ?? {}, savedAt: now });
+        return json({ ok: true, savedAt: now });
+      }
+
       if (action === "create" && req.method === "POST") {
         const eligible = Array.isArray(body.eligible) ? body.eligible.filter(isPid).slice(0, 2000) : [];
         const salt = cleanText(body.salt, 64);
